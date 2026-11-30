@@ -1,0 +1,5 @@
+{"seq": 0, "phase": "cold", "ok": true, "error": null, "wall_s": 0.912165200104937, "ttft_s": 0.11916729994118214, "tokens": 32, "tps": 39.09215900016692}
+{"seq": 1, "phase": "warmup", "ok": true, "error": null, "wall_s": 0.733282099943608, "ttft_s": 0.017834799829870462, "tokens": 32, "tps": 43.32953663403552}
+{"seq": 2, "phase": "warm", "ok": true, "error": null, "wall_s": 0.819952999940142, "ttft_s": 0.03562320000492036, "tokens": 32, "tps": 39.52418995499127}
+{"seq": 3, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8637526999227703, "ttft_s": 0.027217499911785126, "tokens": 32, "tps": 37.05761574598764}
+{"seq": 4, "phase": "warm", "ok": true, "error": null, "wall_s": 0.753388199955225, "ttft_s": 0.031162899918854237, "tokens": 32, "tps": 42.92289400335167}
