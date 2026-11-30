@@ -6,7 +6,7 @@ import pytest
 
 from gguf_verify.ed25519 import public_key
 from gguf_verify.hashing import sha256_file
-from gguf_verify.manifest import build_manifest, verify_manifest
+from gguf_verify.manifest import build_manifest, build_pin, verify_manifest
 
 SEED = bytes(range(32))
 OTHER_SEED = bytes(range(32, 64))
@@ -97,10 +97,10 @@ def test_wrong_key_detected(model_file):
 
 def test_missing_field_detected(model_file):
     manifest = build_manifest(SEED, model_file)
-    del manifest["signed_at_utc"]
+    del manifest["recorded_at_utc"]
     ok, checks, _ = verify_manifest(model_file, manifest)
     assert not ok
-    assert any("missing: signed_at_utc" in c["message"] for c in checks)
+    assert any("missing: recorded_at_utc" in c["message"] for c in checks)
 
 
 def test_non_gguf_rejected(tmp_path):
@@ -108,3 +108,48 @@ def test_non_gguf_rejected(tmp_path):
     path.write_bytes(b"JUNK" + os.urandom(128))
     with pytest.raises(Exception):
         build_manifest(SEED, str(path))
+
+
+def test_pin_roundtrip(model_file):
+    record = build_pin(model_file)
+    assert "pubkey" not in record and "sig" not in record
+    ok, checks, _ = verify_manifest(model_file, record)
+    assert ok
+    messages = " | ".join(c["message"] for c in checks)
+    assert "pin (TOFU)" in messages
+    assert "NOT a trust anchor" in messages
+
+
+def test_pin_catches_corruption(model_file):
+    record = build_pin(model_file)
+    with open(model_file, "r+b") as fh:
+        fh.seek(50)
+        original = fh.read(1)
+        fh.seek(50)
+        fh.write(bytes([original[0] ^ 0x55]))
+    ok, checks, _ = verify_manifest(model_file, record)
+    assert not ok
+    assert any("sha256 mismatch" in c["message"] for c in checks)
+
+
+def test_pin_records_carry_hash_of_content(model_file):
+    record = build_pin(model_file)
+    digest, size = sha256_file(model_file)
+    assert record["sha256"] == digest
+    assert record["size"] == size
+    assert record["recorded_at_utc"]
+
+
+def test_partial_signature_fields_rejected(model_file):
+    manifest = build_manifest(SEED, model_file)
+    del manifest["sig"]
+    ok, checks, _ = verify_manifest(model_file, manifest)
+    assert not ok
+    assert any("missing: sig" in c["message"] for c in checks)
+
+
+def test_signed_and_pin_records_same_body_hash(model_file):
+    signed = build_manifest(SEED, model_file)
+    pin = build_pin(model_file)
+    assert signed["sha256"] == pin["sha256"]
+    assert signed["size"] == pin["size"]

@@ -7,7 +7,7 @@ import sys
 from . import __version__
 from .ed25519 import public_key
 from .hashing import NotAGgufFile
-from .manifest import build_manifest, verify_manifest
+from .manifest import build_manifest, build_pin, verify_manifest
 
 EXIT_OK = 0
 EXIT_FAILED = 1
@@ -35,6 +35,27 @@ def cmd_keygen(args):
         fh.write("\n")
     print(f"key written: {args.out}")
     print(f"pubkey: {payload['pubkey']}")
+    return EXIT_OK
+
+
+def cmd_pin(args):
+    try:
+        record = build_pin(args.file)
+    except NotAGgufFile as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_ERROR
+    except OSError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return EXIT_ERROR
+    out_path = args.out or (args.file + ".pin.json")
+    with open(out_path, "w", encoding="utf-8") as fh:
+        json.dump(record, fh, indent=2)
+        fh.write("\n")
+    print(f"pinned: {args.file}")
+    print(f"  sha256: {record['sha256']}")
+    print(f"  record: {out_path}")
+    print("  note: a pin is integrity against corruption/drift, NOT a trust anchor;")
+    print("        sign the file if consumers must verify publisher identity")
     return EXIT_OK
 
 
@@ -92,6 +113,11 @@ def main(argv=None):
     p_keygen = sub.add_parser("keygen", help="generate a new key pair")
     p_keygen.add_argument("--out", default="gguf-verify-key.json")
     p_keygen.set_defaults(func=cmd_keygen)
+
+    p_pin = sub.add_parser("pin", help="record a file's hash (TOFU) without a signature")
+    p_pin.add_argument("--file", required=True)
+    p_pin.add_argument("--out", default=None)
+    p_pin.set_defaults(func=cmd_pin)
 
     p_sign = sub.add_parser("sign", help="hash a GGUF file and write a signed manifest")
     p_sign.add_argument("--key", required=True)

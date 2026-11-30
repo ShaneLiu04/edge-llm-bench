@@ -1,51 +1,73 @@
 # gguf-verify
 
-Sign and verify GGUF model files with Ed25519 manifests — **catch silent
-corruption before it catches you.**
+Pin and verify GGUF model files — **catch silent corruption before it
+catches you.**
 
 Model files are downloaded over HTTPS from random mirrors, moved across
 disks, and loaded without any integrity story. When they corrupt — and they
-do; this tool exists because a llama-server binary in our lab died with
+do; this tool exists because a llama-server in our lab died with
 `0xC000001D` on content-corrupted weights that "looked fine" — the failure
-surfaces as garbage output or a crash far from the cause. `gguf-verify` makes
-the integrity check a one-command habit:
+surfaces as garbage output or a crash far from the cause.
+
+Two record types, one body schema, one `verify` command:
+
+## 1. Pin (trust on first use) — for your own model hoard
+
+The 90% case. Record the hash when you first download a file; verify on
+every later use. Catches disk corruption, bad copies, and mirror drift —
+no keys, no ceremony:
+
+```bash
+gguf-verify pin --file model.gguf
+gguf-verify verify --file model.gguf --manifest model.gguf.pin.json
+echo $?
+```
+
+A pin is **integrity, not a trust anchor**: anyone who can rewrite the pin
+file can re-pin a tampered model. `verify` says so in its own output — the
+tool refuses to oversell what it checked.
+
+## 2. Sign — for distributing models to others
+
+An HMAC only proves integrity to someone holding the same secret. An
+Ed25519 signature proves integrity **and publisher identity to anyone**
+holding the public key — consumers never trust the mirror in the middle:
 
 ```bash
 gguf-verify keygen --out my-key.json
 gguf-verify sign --key my-key.json --file model.gguf
 gguf-verify verify --file model.gguf --manifest model.gguf.mf.json
-echo $?
 ```
 
-`verify` checks, in order, and says exactly what it found: manifest shape,
-GGUF magic, filename, exact size, streaming SHA-256 of the full content, and
-the Ed25519 signature over the canonical manifest body. Exit codes are
-machine-usable: `0` verified, `1` verification failed, `2` operational error
-— wire it into a download script or a pre-launch gate.
+## What verify actually checks
+
+In order, each with an honest `ok`/`FAIL` line: record shape, record type
+(pin vs signed), GGUF magic, filename, exact size, streaming SHA-256 of the
+full content, and for signed records the Ed25519 signature over the
+canonical record body. Exit codes are machine-usable: `0` verified, `1`
+verification failed, `2` operational error — wire it into a download script
+or a pre-launch gate.
+
+One flipped byte anywhere in a 138 MB file:
 
 ```text
-[ok ] filename matches manifest: 'smollm2-135m-instruct-q8_0.gguf'
-[ok ] size matches manifest: 144811968
-[ok ] sha256 matches: 4090835042df84521a...
-[ok ] Ed25519 signature valid
-VERIFIED
-```
-
-One flipped byte anywhere in the file:
-
-```text
-[FAIL] sha256 mismatch: manifest says 4090835042df8452..., file is 7f7687c04c0eb614...
+[FAIL] sha256 mismatch: record says 4090835042df8452..., file is 7f7687c04c0eb614...
 FAILED
 ```
 
-## Why Ed25519 and not a keyed hash
+## Why not just X
 
-An HMAC proves the file is intact *only to someone who holds the same
-secret*. A signature proves it **to anyone** holding the public key: model
-publishers can sign once on their machine, and every downstream consumer
-verifies without ever trusting the mirror in the middle. Keys are 32-byte
-seeds; manifests are small JSON files you commit next to your model (never
-the key).
+- **HuggingFace already publishes file SHA-256s.** True — and they cover the
+  download moment from HF's own servers. They do not follow the file
+  afterwards: mirrors (`hf-mirror`, USB sticks, rsync chains), local copies,
+  and months of disk time have no story. Pin when you download, verify
+  forever after.
+- **cosign / sigstore.** The industry standard for general artifact
+  signing, and a fine choice for pipeline-grade infra. `gguf-verify` is the
+  zero-dependency, offline, GGUF-aware option: it also checks the GGUF
+  magic and exact size, explains every check in plain text, and installs
+  with `pip` and nothing else. Use cosign when you have a registry; use
+  this when you have a folder of models.
 
 ## Implementation and its honest boundaries
 
@@ -53,22 +75,27 @@ the key).
   against the RFC's official test vectors (all 5, including the 1023-byte
   message) — see `tests/rfc8032_ed25519.json`, generated from the RFC source
   by `scripts/extract_rfc8032.py` with the source file's SHA-256 recorded
-  inside. Non-canonical encodings (`S >= L`, `y >= p`) are rejected, so
-  signatures are not malleable.
+  inside. During development the vectors caught a real sign-recovery bug
+  that produced "3 of 5 vectors passing" — exactly the failure mode
+  self-chosen test data cannot catch. Non-canonical encodings (`S >= L`,
+  `y >= p`) are rejected, so signatures are not malleable.
 - Hashing uses stdlib SHA-256/SHA-512 (C-backed), streaming at 1 MiB chunks.
 - **Verification input is public data — variable-time code is fine there.**
 - **Signing is not hardened against side-channel attacks** (variable-time
   scalar multiplication). Sign on a machine you control; for high-value key
   material on shared hardware, use an audited implementation. This is a
   reference-quality tool, not a HSM.
+- Pin records protect against corruption and drift by construction; against
+  a targeted attacker with write access to the record file they protect
+  against nothing, and the tool says so.
 - Zero third-party dependencies. Python ≥ 3.9.
 
 ## Using with edge-llm-bench
 
 [edge-llm-bench](../edge-llm-bench) records each benchmarked model's SHA-256
-in its results as provenance. Sign that same file with `gguf-verify` and the
-two tools cross-check: the hash in the bench report must equal the hash in
-the signed manifest, binding your published numbers to a verified model
+in its results as provenance. Pin or sign that same file with `gguf-verify`
+and the two tools cross-check: the hash in the bench report must equal the
+hash in the record, binding your published numbers to a verified model
 identity.
 
 ## Development
@@ -78,9 +105,10 @@ pip install -e . pytest
 pytest -q
 ```
 
-34 checks: RFC 8032 vectors (derive/sign/verify plus tamper rejection) and a
-manifest tamper matrix — altered content, truncation, renaming, manifest body
-edits, signature edits, wrong keys, and missing fields must all be caught.
+39 checks: RFC 8032 vectors (derive/sign/verify plus tamper rejection) and
+the record tamper matrix — altered content, truncation, renaming, record
+body edits, signature edits, wrong keys, missing fields, and pin-mode
+roundtrips must all behave exactly as claimed.
 
 ## License
 
