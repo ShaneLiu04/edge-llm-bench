@@ -1,0 +1,126 @@
+{
+  "model_file": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+  "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+  "model_bytes": 491400032,
+  "engine_file": "llama-server.exe",
+  "engine_sha256": "b19e12d274271e9d9aa0a868dcb19167e9a9fffe1e7cdede76051ba82ecdbb13",
+  "engine_bytes": 10240,
+  "engine_fingerprint": {
+    "version_line": "version: 1.1.0-dev (build 12864, commit 2924a0e26)",
+    "build": 12864,
+    "commit": "2924a0e26",
+    "toolchain": "Clang 22.1.8 for Windows x86_64"
+  },
+  "launch_cmd": [
+    "D:\\emb\\.tools\\llamacpp-cuda-build\\llama-server.exe",
+    "-m",
+    "D:\\emb\\.tools\\models\\qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "58609",
+    "-ngl",
+    "99"
+  ],
+  "device": {
+    "type": "gpu",
+    "requested_ngl": 99
+  },
+  "prompt": "Explain in one short paragraph why the sky is blue.",
+  "max_tokens": 64,
+  "temperature": 0,
+  "n_warm_requested": 100,
+  "n_warmup": 2,
+  "protocol_version": "v3",
+  "prompt_set_version": "v1",
+  "env": {
+    "os": "Windows-10-10.0.26200-SP0",
+    "machine": "AMD64",
+    "cpu": "Intel64 Family 6 Model 85 Stepping 7, GenuineIntel",
+    "cpu_name": "Intel(R) Xeon(R) Gold 6234 CPU @ 3.30GHz",
+    "cores_logical": 16,
+    "system_total_bytes": 137006432256,
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "tool_version": "0.3.0",
+    "protocol_version": "v3",
+    "prompt_set_version": "v1",
+    "recorded_at_utc": "2026-11-30T15:19:20.562373+00:00",
+    "gpu": {
+      "name": "Quadro RTX 5000",
+      "driver_version": "556.18",
+      "memory_total_mib": 16384,
+      "memory_used_mib": 809,
+      "utilization_pct": 20
+    }
+  },
+  "rss": {
+    "canon": "working_set",
+    "last_bytes": 136433664,
+    "os_peak_bytes": 981790720,
+    "poll_samples": 5554,
+    "poll_interval_s": 0.05
+  },
+  "vram": {
+    "canon": "nvidia-smi memory.used",
+    "baseline_mib": 809,
+    "peak_mib": 1774,
+    "delta_mib": 965,
+    "last_mib": 1770,
+    "poll_samples": 1061,
+    "poll_interval_s": 0.25,
+    "caveat": "device-level used VRAM, not per-process: WDDM cannot attribute GPU memory per process; delta subtracts the pre-engine baseline"
+  },
+  "offload": null,
+  "summary": {
+    "warm_requested": 100,
+    "warm_ok": 100,
+    "warm_failed": 0,
+    "failures": [],
+    "wall": {
+      "metric": "wall_s",
+      "n": 100,
+      "p50": 3.127591200172901,
+      "p95": 3.225659199990332,
+      "p99": 3.247438000049442,
+      "min": 3.034260799875483,
+      "max": 3.284523099893704,
+      "p95_is_max": false,
+      "p99_is_max": false
+    },
+    "ttft": {
+      "metric": "ttft_s",
+      "n": 100,
+      "p50": 0.056250400142744184,
+      "p95": 0.06799799995496869,
+      "p99": 0.08395959995687008,
+      "min": 0.031396300066262484,
+      "max": 0.08965860004536808,
+      "p95_is_max": false,
+      "p99_is_max": false
+    },
+    "tps": {
+      "metric": "tps",
+      "n": 100,
+      "p50": 19.537915914738083,
+      "p95": 19.983100957669915,
+      "p99": 20.084270923930386,
+      "min": 18.630841215574566,
+      "max": 20.13641616443114,
+      "p95_is_max": false,
+      "p99_is_max": false
+    },
+    "tps_undefined": 0,
+    "cold": {
+      "wall_s": 3.4074360001832247
+    }
+  },
+  "concurrency_probe": {
+    "clients": 2,
+    "per_client": 8,
+    "ok": 16,
+    "failed": 0,
+    "wall_p50": 3.498256699880585,
+    "wall_max": 3.6834180001169443,
+    "errors": []
+  }
+}
