@@ -1,17 +1,22 @@
-"""bench-protocol v2 runner: one model, full procedure, all samples recorded."""
+"""bench-protocol v3 runner: one model, full procedure, all samples recorded."""
 import json
 import os
+import re
 import threading
 from datetime import datetime, timezone
 
 from . import PROMPT_SET_VERSION, PROTOCOL_VERSION
 from .engine import LlamaServer
-from .provenance import env_fingerprint, sha256_file
+from .provenance import engine_fingerprint, env_fingerprint, sha256_file
 from .request import chat_stream_once
 from .rss import RssPoller
 from .stats import pct, summarize_run
+from .vram import VramPoller, gpu_env, query_used_mib
 
 GGUF_MAGIC = b"GGUF"
+
+_OFFLOAD_RE = re.compile(r"offloaded\s+(\d+)\s*/\s*(\d+)\s+layers", re.IGNORECASE)
+_ASSIGNED_CUDA_RE = re.compile(r"layer\s+\d+\s+assigned to device (\S+)")
 
 
 class NotAGgufFile(Exception):
@@ -22,6 +27,30 @@ def _validate_gguf(model_path: str) -> None:
     with open(model_path, "rb") as fh:
         if fh.read(len(GGUF_MAGIC)) != GGUF_MAGIC:
             raise NotAGgufFile(f"{model_path} does not start with GGUF magic")
+
+
+def _scan_offload(log_path: str) -> dict | None:
+    """Engine self-report of offloaded layers, when the build prints it.
+
+    At default verbosity b12864 prints neither form; the record is then None
+    and VRAM delta + the requested -ngl are the evidence (protocol v3 §15).
+    """
+    try:
+        with open(log_path, encoding="utf-8", errors="replace") as fh:
+            text = fh.read()
+    except OSError:
+        return None
+    match = _OFFLOAD_RE.search(text)
+    if match:
+        return {"layers_offloaded": int(match.group(1)),
+                "layers_total": int(match.group(2)),
+                "source": "engine log"}
+    assigned = [m.group(1) for m in _ASSIGNED_CUDA_RE.finditer(text)]
+    if assigned:
+        cuda = sum(1 for device in assigned if device.upper().startswith("CUDA"))
+        return {"layers_offloaded": cuda, "layers_total": len(assigned),
+                "source": "engine log (per-layer device assignment)"}
+    return None
 
 
 def _record(seq: int, phase: str, sample: dict) -> dict:
@@ -94,26 +123,48 @@ def run_model(
     concurrency_probe: bool = False,
     probe_clients: int = 2,
     probe_per_client: int = 8,
+    ngl: int | None = None,
 ) -> dict:
-    """Run the full protocol for one model and persist every request."""
+    """Run the full protocol for one model and persist every request.
+
+    `ngl` follows llama-server semantics: 0 keeps every layer on CPU, N > 0
+    offloads up to N layers to the GPU and turns on the VRAM canon
+    (protocol v3 §15). None reproduces the v2 launch command exactly.
+    """
     _validate_gguf(model_path)
     os.makedirs(out_dir, exist_ok=True)
     model_sha, model_size = sha256_file(model_path)
     engine_sha, engine_size = sha256_file(engine_path)
-    env = env_fingerprint()
+    gpu_mode = ngl is not None and ngl > 0
+    env = env_fingerprint(gpu=gpu_env() if gpu_mode else None)
+    baseline_mib = query_used_mib() if gpu_mode else None
 
     tag = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    server = LlamaServer(engine_path, model_path, os.path.join(out_dir, f"engine-{tag}.log"))
+    log_path = os.path.join(out_dir, f"engine-{tag}.log")
+    extra_args = ["-ngl", str(ngl)] if ngl is not None else None
+    server = LlamaServer(engine_path, model_path, log_path, extra_args=extra_args)
     server.start()
 
     records: list[dict] = []
     seq = 0
     probe: dict | None = None
     rss: dict | None = None
+    vram: dict | None = None
     poller: RssPoller | None = None
+    vram_poller: VramPoller | None = None
     try:
         poller = RssPoller(server.pid)
         poller.start()
+        if gpu_mode:
+            try:
+                vram_poller = VramPoller(baseline_mib)
+                vram_poller.start()
+            except Exception as exc:
+                # A dead nvidia-smi sampler costs the VRAM block, never the
+                # run: latency data stays valid and the failure is recorded.
+                vram_poller = None
+                vram = {"canon": "nvidia-smi memory.used",
+                        "error": f"{type(exc).__name__}: {exc}"}
         cold = chat_stream_once(server.base_url, prompt, max_tokens)
         records.append(_record(seq, "cold", cold))
         seq += 1
@@ -142,10 +193,15 @@ def run_model(
                 for record in records:
                     fh.write(json.dumps(record, ensure_ascii=False) + "\n")
         finally:
-            if poller is not None:
-                rss = poller.stop()
-            server.stop()
+            try:
+                if poller is not None:
+                    rss = poller.stop()
+                if vram_poller is not None:
+                    vram = vram_poller.stop()
+            finally:
+                server.stop()
 
+    offload = _scan_offload(log_path) if gpu_mode else None
     summary = {
         "model_file": os.path.basename(model_path),
         "model_sha256": model_sha,
@@ -153,7 +209,9 @@ def run_model(
         "engine_file": os.path.basename(engine_path),
         "engine_sha256": engine_sha,
         "engine_bytes": engine_size,
+        "engine_fingerprint": engine_fingerprint(engine_path),
         "launch_cmd": server.launch_cmd,
+        "device": {"type": "gpu" if gpu_mode else "cpu", "requested_ngl": ngl},
         "prompt": prompt,
         "max_tokens": max_tokens,
         "temperature": 0,
@@ -163,6 +221,8 @@ def run_model(
         "prompt_set_version": PROMPT_SET_VERSION,
         "env": env,
         "rss": rss,
+        "vram": vram,
+        "offload": offload,
         "summary": summarize_run(records),
         "concurrency_probe": probe,
     }

@@ -38,6 +38,17 @@ def render_report(summaries: list[dict], single_machine: bool = True) -> str:
     cpu = env.get("cpu_name") or env.get("cpu") or "n/a"
     lines.append(f"- machine: {cpu}, {env.get('cores_logical', '?')} logical cores,"
                  f" {_mbi(env.get('system_total_bytes'))} MiB RAM, {env.get('os', 'n/a')}")
+    devices = [s.get("device") for s in summaries]
+    if any(d and d.get("type") == "gpu" for d in devices):
+        gpu = env.get("gpu") or {}
+        ngl = next((d.get("requested_ngl") for d in devices
+                    if d and d.get("type") == "gpu"), "n/a")
+        lines.append(f"- device: GPU `{gpu.get('name', 'n/a')}`"
+                     f" (driver {gpu.get('driver_version', 'n/a')}),"
+                     f" requested -ngl={ngl}")
+    elif devices and devices[0]:
+        ngl = devices[0].get("requested_ngl")
+        lines.append(f"- device: CPU (requested -ngl={ngl if ngl is not None else 'default'})")
     lines.append(f"- prompt: \"{summaries[0]['prompt']}\""
                  f"  | max_tokens={summaries[0]['max_tokens']}  | temperature=0"
                  if summaries else "")
@@ -47,9 +58,14 @@ def render_report(summaries: list[dict], single_machine: bool = True) -> str:
                      " listed above, not your hardware. Re-run the protocol locally before"
                      " citing any figure for a different machine.")
     lines.append("")
-    lines.append("| model | sha256[:12] | size MiB | ttft P50/P95 ms | tps P50 | "
-                 "wall P50/P95/P99 ms | peak RSS MiB | n ok/req | failures |")
-    lines.append("|---|---|---|---|---|---|---|---|---|")
+    vram_column = any(s.get("vram") is not None for s in summaries)
+    header = ("| model | sha256[:12] | size MiB | ttft P50/P95 ms | tps P50 | "
+              "wall P50/P95/P99 ms | peak RSS MiB |")
+    if vram_column:
+        header += " peak VRAM Δ MiB |"
+    header += " n ok/req | failures |"
+    lines.append(header)
+    lines.append("|" + "---|" * (10 if vram_column else 9))
     for s in summaries:
         st = s["summary"]
         ttft = st.get("ttft")
@@ -58,7 +74,14 @@ def render_report(summaries: list[dict], single_machine: bool = True) -> str:
         tps50 = f"{tps['p50']:.1f}" if tps else "n/a"
         rss_peak = s["rss"].get("os_peak_bytes") or s["rss"].get("last_bytes")
         row = ("| `{m}` | `{h}` | {sz} | {a} / {b} | {c} | "
-               "{d} / {e} / {f} | {r} | {n}/{q} | {fl} |")
+               "{d} / {e} / {f} | {r} |")
+        if vram_column:
+            vram = s.get("vram") or {}
+            delta = vram.get("delta_mib")
+            row += " {v} |"
+        else:
+            delta = None
+        row += " {n}/{q} | {fl} |"
         lines.append(row.format(
             m=s["model_file"],
             h=s["model_sha256"][:12],
@@ -67,9 +90,17 @@ def render_report(summaries: list[dict], single_machine: bool = True) -> str:
             c=tps50,
             d=_cell(wall, "p50"), e=_cell(wall, "p95"), f=_cell(wall, "p99"),
             r=_mbi(rss_peak),
+            v=("n/a" if delta is None else f"{delta:.0f}"),
             n=st["warm_ok"], q=st["warm_requested"],
             fl=st["warm_failed"],
         ))
+    if vram_column:
+        lines.append("")
+        lines.append("VRAM Δ (protocol v3) = polled peak device-level `memory.used`"
+                     " minus the pre-engine baseline captured before model load."
+                     " WDDM exposes no per-process VRAM attribution, so the canon"
+                     " is device-level by construction; RSS stays the host-side"
+                     " engine process working set.")
     if summaries:
         from .stats import rank_position
         flagged = any(

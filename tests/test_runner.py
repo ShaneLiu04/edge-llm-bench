@@ -13,9 +13,10 @@ OK_SAMPLE = {"ok": True, "error": None, "wall_s": 0.5, "ttft_s": 0.05,
 
 
 class _FakeServer:
-    def __init__(self, engine_path, model_path, log_path):
+    def __init__(self, engine_path, model_path, log_path, port=None,
+                 extra_args=None):
         self.base_url = "http://fake"
-        self.launch_cmd = ["fake-engine"]
+        self.launch_cmd = ["fake-engine", *(extra_args or [])]
         self.pid = 4242
         self.stop_calls = 0
         self.raise_on_stop = False
@@ -55,7 +56,7 @@ def gguf_pair(tmp_path):
 
 
 def _patch(monkeypatch, server, poller_factory):
-    monkeypatch.setattr(runner, "LlamaServer", lambda *a: server)
+    monkeypatch.setattr(runner, "LlamaServer", lambda *a, **kw: server)
     monkeypatch.setattr(runner, "RssPoller", poller_factory)
     monkeypatch.setattr(
         runner, "chat_stream_once", lambda base_url, prompt, max_tokens: dict(OK_SAMPLE)
@@ -113,6 +114,110 @@ def test_happy_path_writes_summary(gguf_pair, monkeypatch):
     with open(os.path.join(out, "samples.jsonl"), encoding="utf-8") as fh:
         phases = [json.loads(line)["phase"] for line in fh if line.strip()]
     assert phases == ["cold", "warmup", "warm", "warm", "warm"]
+    assert server.stop_calls == 1
+
+
+class _FakeVramPoller:
+    def __init__(self, baseline_mib, fail_start=False):
+        if fail_start:
+            raise RuntimeError("vram poller init boom")
+        self.fail_start = fail_start
+        self.stop_calls = 0
+
+    def start(self):
+        if self.fail_start:
+            raise RuntimeError("vram poller start boom")
+
+    def stop(self):
+        self.stop_calls += 1
+        return {"canon": "nvidia-smi memory.used", "baseline_mib": 809,
+                "peak_mib": 1150, "delta_mib": 341, "last_mib": 1100,
+                "poll_samples": 10, "poll_interval_s": 0.25}
+
+
+def test_gpu_run_records_device_vram_and_ngl(gguf_pair, monkeypatch):
+    engine, model, out = gguf_pair
+    server = _FakeServer(engine, model, "unused")
+    _patch(monkeypatch, server, lambda pid: _FakePoller(pid))
+    holder = {}
+
+    def _factory(*a, **kw):
+        holder["server"] = _FakeServer(*a, **kw)
+        return holder["server"]
+
+    monkeypatch.setattr(runner, "LlamaServer", _factory)
+    monkeypatch.setattr(runner, "VramPoller", lambda baseline: _FakeVramPoller(baseline))
+    monkeypatch.setattr(runner, "query_used_mib", lambda: 809)
+    monkeypatch.setattr(runner, "gpu_env", lambda: {"name": "Quadro RTX 5000"})
+    summary = runner.run_model(engine, model, out, "hi", n_warm=1, n_warmup=0, ngl=99)
+    assert summary["device"] == {"type": "gpu", "requested_ngl": 99}
+    assert summary["vram"]["delta_mib"] == 341
+    assert "-ngl" in summary["launch_cmd"]
+    assert summary["launch_cmd"][summary["launch_cmd"].index("-ngl") + 1] == "99"
+    assert summary["env"]["gpu"]["name"] == "Quadro RTX 5000"
+    assert holder["server"].stop_calls == 1
+
+
+def test_cpu_run_has_no_vram_block(gguf_pair, monkeypatch):
+    engine, model, out = gguf_pair
+    server = _FakeServer(engine, model, "unused")
+    _patch(monkeypatch, server, lambda pid: _FakePoller(pid))
+    summary = runner.run_model(engine, model, out, "hi", n_warm=1, n_warmup=0, ngl=0)
+    assert summary["device"] == {"type": "cpu", "requested_ngl": 0}
+    assert summary["vram"] is None
+    assert "gpu" not in summary["env"]
+
+
+def test_ngl_none_matches_v2_launch_cmd(gguf_pair, monkeypatch):
+    engine, model, out = gguf_pair
+    server = _FakeServer(engine, model, "unused")
+    _patch(monkeypatch, server, lambda pid: _FakePoller(pid))
+    summary = runner.run_model(engine, model, out, "hi", n_warm=1, n_warmup=0)
+    assert "-ngl" not in summary["launch_cmd"]
+    assert summary["device"]["type"] == "cpu"
+
+
+def test_vram_poller_failure_is_non_fatal(gguf_pair, monkeypatch):
+    # A missing nvidia-smi must cost the VRAM block, not the run: latency
+    # data stays valid and the failure is recorded, never invented around.
+    engine, model, out = gguf_pair
+    server = _FakeServer(engine, model, "unused")
+    _patch(monkeypatch, server, lambda pid: _FakePoller(pid))
+    monkeypatch.setattr(runner, "VramPoller", lambda baseline: _FakeVramPoller(
+        baseline, fail_start=True))
+    monkeypatch.setattr(runner, "query_used_mib", lambda: 809)
+    monkeypatch.setattr(runner, "gpu_env", lambda: {"name": "Quadro RTX 5000"})
+    summary = runner.run_model(engine, model, out, "hi", n_warm=1, n_warmup=0, ngl=99)
+    assert summary["summary"]["warm_ok"] == 1
+    assert "error" in summary["vram"]
+    assert server.stop_calls == 1
+
+
+def test_offload_report_parsed_from_engine_log(gguf_pair, monkeypatch):
+    import datetime as _dt
+
+    class _FixedDatetime:
+        @staticmethod
+        def now(tz):
+            return _dt.datetime(1970, 1, 1, tzinfo=_dt.timezone.utc)
+
+    engine, model, out = gguf_pair
+    server = _FakeServer(engine, model, "unused")
+    _patch(monkeypatch, server, lambda pid: _FakePoller(pid))
+    monkeypatch.setattr(runner, "VramPoller", lambda baseline: _FakeVramPoller(baseline))
+    monkeypatch.setattr(runner, "query_used_mib", lambda: 809)
+    monkeypatch.setattr(runner, "gpu_env", lambda: {"name": "Quadro RTX 5000"})
+    monkeypatch.setattr(runner, "datetime", _FixedDatetime)
+    log_path = os.path.join(out, "engine-19700101T000000Z.log")
+    os.makedirs(out, exist_ok=True)
+    with open(log_path, "w", encoding="utf-8") as fh:
+        fh.write("load_tensors: layer   0 assigned to device CUDA0, is_swa = 0\n")
+        fh.write("load_tensors: layer   1 assigned to device CUDA0, is_swa = 0\n")
+        fh.write("load_tensors: layer   2 assigned to device CPU, is_swa = 0\n")
+        fh.write("offloaded 2/3 layers to GPU\n")
+    summary = runner.run_model(engine, model, out, "hi", n_warm=1, n_warmup=0, ngl=99)
+    assert summary["offload"] == {"layers_offloaded": 2, "layers_total": 3,
+                                  "source": "engine log"}
     assert server.stop_calls == 1
 
 

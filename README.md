@@ -19,11 +19,16 @@ means that hide tails. This tool exists to make one honest answer cheap:
   dressing a max up as a tail quantile;
 - **resident memory canon** — OS-reported process working-set peak, so a
   469 MiB weight file that needs 864 MiB RSS shows up as exactly that;
+  GPU runs add a **VRAM canon**: device-level `memory.used` delta over a
+  pre-engine baseline, because WDDM cannot attribute VRAM per process;
 - **every request recorded** — `samples.jsonl` holds all of them, failures
   included; summaries are derived views, and bad results are never deleted.
 
 The full measurement specification is [`docs/PROTOCOL.md`](docs/PROTOCOL.md).
 It is versioned; numbers across protocol versions are not comparable.
+The end-to-end recipe for the CPU-vs-GPU data (engine download, CUDA
+prerequisites, exact commands, fingerprint template) is
+[`REPRODUCE.md`](REPRODUCE.md).
 
 ## Quickstart
 
@@ -44,6 +49,11 @@ cat results/run-01/REPORT.md
 Each model gets a fresh engine process: cold start, warmup, then 100 recorded
 warm requests, serially. `--smoke` runs a fast sanity pass (3 samples) —
 that is what CI uses.
+
+GPU runs take the same shape with `--ngl N` (llama-server layer offload):
+`--ngl 99` fully offloads and records the VRAM canon, `--ngl 0` runs the
+**same GPU-capable binary CPU-only as the control arm** — the only honest
+way to isolate the device as the changed variable (protocol v3 §15).
 
 **Run it at least three times before believing any cross-model delta.**
 The run-to-run spread of one machine is the noise floor beneath every
@@ -74,6 +84,9 @@ results/run-01/
 sample file is the ground truth. Nothing is ever deleted or re-run in place —
 when measurement semantics change, old runs move to an `archive-*` directory
 with a note, and protocol versions are not compared across the boundary.
+`summary.json` carries the full recipe per model: hashes, launch command,
+engine build fingerprint, environment fingerprint (with a `gpu` block on GPU
+runs), device/`-ngl` record, and the `vram` block (protocol v3).
 
 ## What the first data drop found (single machine, protocol v2)
 
@@ -120,6 +133,39 @@ Findings worth the repo's existence:
 These numbers describe the machine listed above. Re-run the protocol on
 yours before citing a number for it.
 
+## What the GPU data drop found (same machine, protocol v3)
+
+Quadro RTX 5000 16 GB (Turing, WDDM desktop duty, driver 556.18), llama.cpp
+`b12864` (commit `2924a0e26`, sha256 `b19e12d27427`) CUDA 12.4 build, three
+GPU rounds (`-ngl 99`) against three CPU control rounds of the **same
+binary** (`-ngl 0`), all zero failures; full tables in
+[`results/COMPARE.md`](results/COMPARE.md).
+
+1. **Full GPU offload of these models is 3.6–4.6× slower than CPU, end to
+   end.** wall P50 +274% (q4), +363% (q8), +326% (smollm); tps −75% to
+   −79%; every delta far beyond both arms' noise floors. For 0.5B/135M
+   models, per-token kernels are launch-bound and WDDM adds submission
+   latency on a display-driving GPU — the honest conclusion is that on
+   this stack the GPU buys you −330 MiB host RSS for +2.3 s of latency.
+   "No GPU advantage at this model size" is the finding, published as such.
+2. **The GPU arm amplifies what the CPU arm hides.** On CPU, q8_0 vs q4_k_m
+   latency stays within noise; on GPU the same pair resolves at +29% wall
+   P50 (noise floor 1.8%). A quieter device makes quantization costs
+   measurable.
+3. **GPU arms are far more stable run-to-run** (spreads 0.8–7.5% vs
+   1.3–16.2% on CPU the same evening) — background CPU load, the v2 known
+   limitation, largely does not touch the GPU path.
+4. **VRAM is a delta, not an absolute**: 965/1092/480 MiB over a ~810 MiB
+   desktop baseline, spreads ≤0.6%. WDDM cannot attribute VRAM per process,
+   so the canon is device-level minus a recorded pre-engine baseline
+   (protocol v3 §8.1) — the subtraction is auditable, never hidden.
+
+Cross-engine-build caution: the v2 CPU baseline above used llama.cpp
+`b80ec40`; the v3 CPU control arm used `b12864` and reproduced the v2
+numbers within noise (see `results/COMPARE-v2-continuity.md`) — but the
+cross-device conclusions rest on the same-binary `-ngl 0` control, not on
+that continuity.
+
 ## vs llama-bench
 
 llama.cpp ships its own official benchmark tool, and it is the right tool
@@ -130,7 +176,7 @@ llama-bench source at commit `b80ec40`):
 |---|---|---|
 | what is timed | library calls (direct API) | end-to-end HTTP (serving stack included) |
 | statistics | mean + stdev | nearest-rank P50/P95/P99 with sample-size validity flags |
-| memory | not measured | process working-set peak (OS canon) |
+| memory | not measured | process working-set peak (OS canon) + device VRAM delta (GPU canon) |
 | concurrency | no parallel mode at the audited commit | barrier-aligned 2-client probe |
 | provenance | run configuration | model + engine SHA-256, launch command, env fingerprint |
 | output | csv/json/jsonl/md/sql | markdown report + complete `samples.jsonl` |
@@ -169,12 +215,12 @@ The cover art is generated, not hand-drawn: `python scripts/make_cover.py`
 (Pillow, dev-only) renders `assets/cover.png` + `assets/cover.svg` from a
 single draw list.
 
-45 tests: the statistics math (nearest-rank, validity flags), noise-floor
-comparison and adjudication, report rendering, SSE parsing, provenance —
-and lifecycle anchors for the constitution: samples must survive a
-crashing teardown, a failed poller must not leak the engine process, and
-every request failure mode must land in the sample file instead of
-killing the run.
+67 tests: the statistics math (nearest-rank, validity flags), noise-floor
+comparison and adjudication, cross-device pairing, report rendering, SSE
+parsing, provenance, the VRAM canon — and lifecycle anchors for the
+constitution: samples must survive a crashing teardown, a failed poller
+must not leak the engine process, and every request failure mode must land
+in the sample file instead of killing the run.
 
 CI runs ruff, mypy, and the unit suite on every push, and a full smoke
 benchmark (builds llama.cpp, fetches SmolLM2-135M, runs `--smoke`) via

@@ -1,7 +1,35 @@
 import os
 
 from edge_llm_bench import PROMPT_SET_VERSION, PROTOCOL_VERSION
-from edge_llm_bench.provenance import env_fingerprint, sha256_file
+from edge_llm_bench.provenance import (
+    env_fingerprint,
+    parse_engine_version,
+    sha256_file,
+)
+
+
+def test_parse_engine_version_build_and_commit():
+    text = ("version: 1.1.0-dev (build 12864, commit 2924a0e26)\n"
+            "built with Clang 22.1.8 for Windows x86_64")
+    fp = parse_engine_version(text)
+    assert fp["build"] == 12864
+    assert fp["commit"] == "2924a0e26"
+    assert fp["toolchain"] == "Clang 22.1.8 for Windows x86_64"
+    assert fp["version_line"].startswith("version: 1.1.0-dev")
+
+
+def test_parse_engine_version_old_style_is_tolerated():
+    fp = parse_engine_version("version: 4000 (abcdef0)\nbuilt with cc")
+    assert fp["build"] == 4000
+    assert fp["commit"] == "abcdef0"
+
+
+def test_env_fingerprint_gpu_block_when_gpu_present():
+    gpu = {"name": "Quadro RTX 5000", "driver_version": "556.18"}
+    env = env_fingerprint(gpu=gpu)
+    assert env["gpu"]["name"] == "Quadro RTX 5000"
+    assert "gpu" not in env_fingerprint()
+
 
 
 def test_sha256_file_known_content(tmp_path):

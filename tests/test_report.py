@@ -43,3 +43,24 @@ def test_rank_footnote_groups_by_n():
     ])
     assert "n=100" in text and "n=30" in text
     assert "`big.gguf`" in text and "`small.gguf`" in text
+
+
+def test_gpu_summaries_add_vram_column_and_device_line():
+    gpu = _summary("m.gguf", 0.3, 0.4)
+    gpu["device"] = {"type": "gpu", "requested_ngl": 99}
+    gpu["vram"] = {"canon": "nvidia-smi memory.used", "baseline_mib": 809,
+                   "peak_mib": 1150, "delta_mib": 341, "poll_samples": 10}
+    gpu["env"]["gpu"] = {"name": "Quadro RTX 5000", "driver_version": "556.18"}
+    text = render_report([gpu])
+    assert "VRAM" in text
+    assert "341" in text
+    assert "Quadro RTX 5000" in text
+    assert "ngl=99" in text
+
+
+def test_cpu_only_report_has_no_vram_column():
+    cpu = _summary("m.gguf", 0.8, 0.9)
+    cpu["device"] = {"type": "cpu", "requested_ngl": 0}
+    text = render_report([cpu])
+    assert "VRAM" not in text
+

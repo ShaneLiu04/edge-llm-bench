@@ -3,6 +3,7 @@ import argparse
 import os
 import sys
 
+from . import PROTOCOL_VERSION
 from .compare import compare_runs
 from .prompts import PROMPT_V1
 from .report import render_report
@@ -36,6 +37,11 @@ def main(argv=None) -> int:
                         help="additionally run a 2-client barrier-aligned probe on every model")
     parser.add_argument("--probe-clients", type=int, default=2)
     parser.add_argument("--probe-per-client", type=int, default=8)
+    parser.add_argument("--ngl", type=int, default=None,
+                        help="GPU layers to offload (llama-server -ngl). 0 runs"
+                             " the same binary CPU-only as a control arm; N > 0"
+                             " offloads up to N layers and records the protocol"
+                             " v3 VRAM canon. Omit to keep the v2 launch command.")
     args = parser.parse_args(argv)
 
     if args.compare:
@@ -56,11 +62,14 @@ def main(argv=None) -> int:
         n_warm, n_warmup, max_tokens = 3, 1, 32
 
     summaries = []
+    device_label = (f"GPU ngl={args.ngl}" if args.ngl else (
+        f"CPU ngl={args.ngl}" if args.ngl == 0 else "CPU (engine default)"))
     for model_path in args.model:
         model_tag = os.path.splitext(os.path.basename(model_path))[0]
         out_dir = os.path.join(args.out, model_tag)
-        print(f"[bench] {model_tag}: engine up, running protocol v2 "
-              f"(cold 1 + warmup {n_warmup} + warm {n_warm})", flush=True)
+        print(f"[bench] {model_tag}: {device_label}, engine up, running protocol"
+              f" {PROTOCOL_VERSION} (cold 1 + warmup {n_warmup} + warm {n_warm})",
+              flush=True)
         summary = run_model(
             engine_path=args.engine,
             model_path=model_path,
@@ -72,13 +81,17 @@ def main(argv=None) -> int:
             concurrency_probe=args.concurrency_probe,
             probe_clients=args.probe_clients,
             probe_per_client=args.probe_per_client,
+            ngl=args.ngl,
         )
         st = summary["summary"]
         wall = st.get("wall")
         ttft = st.get("ttft")
+        vram = summary.get("vram")
+        vram_s = (f", vram delta {vram['delta_mib']} MiB"
+                  if vram and vram.get("delta_mib") is not None else "")
         print(f"[bench] {model_tag}: ok {st['warm_ok']}/{st['warm_requested']}, "
               f"wall P50 {_ms(wall['p50']) if wall else 'n/a'}, "
-              f"ttft P50 {_ms(ttft['p50']) if ttft else 'n/a'}", flush=True)
+              f"ttft P50 {_ms(ttft['p50']) if ttft else 'n/a'}{vram_s}", flush=True)
         summaries.append(summary)
 
     report = render_report(summaries)
