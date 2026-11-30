@@ -53,11 +53,31 @@ python -m edge_llm_bench --compare results/run-01 results/run-02 results/run-03
 cat results/COMPARE.md
 ```
 
+## What a run produces
+
+```text
+results/run-01/
+├── REPORT.md                                # the table humans read; derived, never hand-edited
+├── qwen2.5-0.5b-instruct-q4_k_m/
+│   ├── samples.jsonl                        # EVERY request: cold, warmup, warm, probe — failures included
+│   ├── summary.json                         # derived stats + the full recipe (hashes, launch cmd, env fingerprint)
+│   └── engine-20261130T095150Z.log          # the engine's own stdout for this run, kept as evidence
+├── qwen2.5-0.5b-instruct-q8_0/
+│   └── ...
+└── smollm2-135m-instruct-q8_0/
+    └── ...
+```
+
+`REPORT.md` and `summary.json` are recomputable from `samples.jsonl`; the
+sample file is the ground truth. Nothing is ever deleted or re-run in place —
+when measurement semantics change, old runs move to an `archive-*` directory
+with a note, and protocol versions are not compared across the boundary.
+
 ## What the first data drop found (single machine, protocol v2)
 
-Intel Xeon Gold 6234 (16 threads), Windows, llama.cpp `b80ec40`, **three
-full runs** × 3 models × 100 warm samples, zero failures. The table below
-is one run (run-01) copied from
+Intel Xeon Gold 6234 (16 threads), Windows, llama.cpp `b80ec40`
+(sha256 `db69952fae5b`), **three full runs** × 3 models × 100 warm samples,
+zero failures. The table below is one run (run-01) copied from
 [`results/run-01/REPORT.md`](results/run-01/REPORT.md); the noise floors
 and cross-model verdicts come from
 [`results/COMPARE.md`](results/COMPARE.md) — the tool output is the source
@@ -136,12 +156,23 @@ published numbers to a verified model identity.
 ## Development
 
 ```bash
-pip install -e . pytest
-pytest -q
+pip install -e . pytest ruff mypy
+ruff check . && mypy && pytest -q
 ```
 
-CI runs the unit suite on every push and a full smoke benchmark (builds
-llama.cpp, fetches SmolLM2-135M, runs `--smoke`) via workflow dispatch.
+(`pytest`/`ruff`/`mypy` are dev-only tools — the runtime package stays
+zero-dependency.)
+
+45 tests: the statistics math (nearest-rank, validity flags), noise-floor
+comparison and adjudication, report rendering, SSE parsing, provenance —
+and lifecycle anchors for the constitution: samples must survive a
+crashing teardown, a failed poller must not leak the engine process, and
+every request failure mode must land in the sample file instead of
+killing the run.
+
+CI runs ruff, mypy, and the unit suite on every push, and a full smoke
+benchmark (builds llama.cpp, fetches SmolLM2-135M, runs `--smoke`) via
+workflow dispatch.
 
 ## License
 
