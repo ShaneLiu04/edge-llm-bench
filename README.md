@@ -117,6 +117,14 @@ Use llama-bench to tune the engine; use edge-llm-bench when you need to
 know what a serving deployment actually delivers — tails, memory, and a
 recipe attached to every number you might want to cite.
 
+## Using with gguf-verify
+
+[gguf-verify](../gguf-verify) pins or signs the model files this tool
+benchmarks. Every result here already carries the model's SHA-256 as
+provenance; pin the same file and the two tools cross-check — the hash in
+the bench report must equal the hash in the verification record, binding
+published numbers to a verified model identity.
+
 ## What this is not
 
 - Not a model quality ranking. Speed only, quality explicitly out of scope.
