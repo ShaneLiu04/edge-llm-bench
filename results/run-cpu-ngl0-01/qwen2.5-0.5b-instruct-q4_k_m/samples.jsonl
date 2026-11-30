@@ -1,0 +1,119 @@
+{"seq": 0, "phase": "cold", "ok": true, "error": null, "wall_s": 1.2881871999707073, "ttft_s": 0.4673180999234319, "tokens": 64, "tps": 76.74792484742295}
+{"seq": 1, "phase": "warmup", "ok": true, "error": null, "wall_s": 0.8255300999153405, "ttft_s": 0.016807899810373783, "tokens": 64, "tps": 77.90066847654612}
+{"seq": 2, "phase": "warmup", "ok": true, "error": null, "wall_s": 0.8279744000174105, "ttft_s": 0.016400699969381094, "tokens": 64, "tps": 77.62696104650955}
+{"seq": 3, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8376255999319255, "ttft_s": 0.015440299874171615, "tokens": 64, "tps": 76.62506249573497}
+{"seq": 4, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8246417001355439, "ttft_s": 0.01533009996637702, "tokens": 64, "tps": 77.84393549632969}
+{"seq": 5, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8302951999939978, "ttft_s": 0.015496899839490652, "tokens": 64, "tps": 77.3197489342498}
+{"seq": 6, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8202232997864485, "ttft_s": 0.01475469977594912, "tokens": 64, "tps": 78.21533949204077}
+{"seq": 7, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8141028000973165, "ttft_s": 0.01616000011563301, "tokens": 64, "tps": 78.95302771257056}
+{"seq": 8, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8314007997978479, "ttft_s": 0.015259699895977974, "tokens": 64, "tps": 77.1925344864692}
+{"seq": 9, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8256740001961589, "ttft_s": 0.01554980012588203, "tokens": 64, "tps": 77.76585367346743}
+{"seq": 10, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8378004000987858, "ttft_s": 0.014844899997115135, "tokens": 64, "tps": 76.55334947298702}
+{"seq": 11, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8334701999556273, "ttft_s": 0.016184999840334058, "tokens": 64, "tps": 77.08447429503518}
+{"seq": 12, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8292662999592721, "ttft_s": 0.015297599835321307, "tokens": 64, "tps": 77.39855351981764}
+{"seq": 13, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8243313001003116, "ttft_s": 0.01627840008586645, "tokens": 64, "tps": 77.96519262399006}
+{"seq": 14, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8318154001608491, "ttft_s": 0.015140100149437785, "tokens": 64, "tps": 77.14204164019618}
+{"seq": 15, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8326505001168698, "ttft_s": 0.015092199901118875, "tokens": 64, "tps": 77.058724721374}
+{"seq": 16, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8169591000769287, "ttft_s": 0.014748699963092804, "tokens": 64, "tps": 78.53301327315144}
+{"seq": 17, "phase": "warm", "ok": true, "error": null, "wall_s": 0.826205899938941, "ttft_s": 0.015879400074481964, "tokens": 64, "tps": 77.74643925693881}
+{"seq": 18, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8209655999671668, "ttft_s": 0.01554360007867217, "tokens": 64, "tps": 78.21986487670058}
+{"seq": 19, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8360331999137998, "ttft_s": 0.015774300089105964, "tokens": 64, "tps": 76.8050185294721}
+{"seq": 20, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8273889999836683, "ttft_s": 0.017092800000682473, "tokens": 64, "tps": 77.74934647518134}
+{"seq": 21, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8245471999980509, "ttft_s": 0.014849100029096007, "tokens": 64, "tps": 77.80677761552796}
+{"seq": 22, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8290260001085699, "ttft_s": 0.0156914999242872, "tokens": 64, "tps": 77.4589052668068}
+{"seq": 23, "phase": "warm", "ok": true, "error": null, "wall_s": 0.826999300159514, "ttft_s": 0.01465190015733242, "tokens": 64, "tps": 77.55302718988307}
+{"seq": 24, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8210042000282556, "ttft_s": 0.016166799934580922, "tokens": 64, "tps": 78.2766804731831}
+{"seq": 25, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8304097999352962, "ttft_s": 0.01809210004284978, "tokens": 64, "tps": 77.55586269798309}
+{"seq": 26, "phase": "warm", "ok": true, "error": null, "wall_s": 0.828720899997279, "ttft_s": 0.015545499976724386, "tokens": 64, "tps": 77.47406032992089}
+{"seq": 27, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8201383000705391, "ttft_s": 0.015183400129899383, "tokens": 64, "tps": 78.2652543697117}
+{"seq": 28, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8343977001495659, "ttft_s": 0.015020899940282106, "tokens": 64, "tps": 76.88770292728407}
+{"seq": 29, "phase": "warm", "ok": true, "error": null, "wall_s": 0.825005599996075, "ttft_s": 0.01615400006994605, "tokens": 64, "tps": 77.88820595243142}
+{"seq": 30, "phase": "warm", "ok": true, "error": null, "wall_s": 0.832729100016877, "ttft_s": 0.015551900025457144, "tokens": 64, "tps": 77.09466196641498}
+{"seq": 31, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8213070998899639, "ttft_s": 0.01497569982893765, "tokens": 64, "tps": 78.13164660985784}
+{"seq": 32, "phase": "warm", "ok": true, "error": null, "wall_s": 0.82726059993729, "ttft_s": 0.01578809996135533, "tokens": 64, "tps": 77.63664203268546}
+{"seq": 33, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8284550998359919, "ttft_s": 0.01630489993840456, "tokens": 64, "tps": 77.571858023238}
+{"seq": 34, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8235836001113057, "ttft_s": 0.014844800112769008, "tokens": 64, "tps": 77.899069514303}
+{"seq": 35, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8283092000056058, "ttft_s": 0.015129299834370613, "tokens": 64, "tps": 77.4736315872217}
+{"seq": 36, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8233125999104232, "ttft_s": 0.01447799988090992, "tokens": 64, "tps": 77.8898429885433}
+{"seq": 37, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8330245001707226, "ttft_s": 0.014436400029808283, "tokens": 64, "tps": 76.96178333053581}
+{"seq": 38, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8267315998673439, "ttft_s": 0.015239899978041649, "tokens": 64, "tps": 77.63480514784563}
+{"seq": 39, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8258308998774737, "ttft_s": 0.015372499823570251, "tokens": 64, "tps": 77.73378620766948}
+{"seq": 40, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8284003001172096, "ttft_s": 0.014154500095173717, "tokens": 64, "tps": 77.3722136464137}
+{"seq": 41, "phase": "warm", "ok": true, "error": null, "wall_s": 0.830456999829039, "ttft_s": 0.015893799951300025, "tokens": 64, "tps": 77.34206505947718}
+{"seq": 42, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8376395001541823, "ttft_s": 0.0173378000035882, "tokens": 64, "tps": 76.80101112607011}
+{"seq": 43, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8281072999816388, "ttft_s": 0.015372500056400895, "tokens": 64, "tps": 77.51606059663652}
+{"seq": 44, "phase": "warm", "ok": true, "error": null, "wall_s": 0.824165599886328, "ttft_s": 0.016314799897372723, "tokens": 64, "tps": 77.98469717534638}
+{"seq": 45, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8221124999690801, "ttft_s": 0.014614999992772937, "tokens": 64, "tps": 78.01881739800865}
+{"seq": 46, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8263463999610394, "ttft_s": 0.015817200066521764, "tokens": 64, "tps": 77.72699615041485}
+{"seq": 47, "phase": "warm", "ok": true, "error": null, "wall_s": 0.832005700096488, "ttft_s": 0.015111699933186173, "tokens": 64, "tps": 77.12138905097349}
+{"seq": 48, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8258942998945713, "ttft_s": 0.014647899894043803, "tokens": 64, "tps": 77.65827990109914}
+{"seq": 49, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8267123000696301, "ttft_s": 0.015725099947303534, "tokens": 64, "tps": 77.68310028875584}
+{"seq": 50, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8238469001371413, "ttft_s": 0.015907000051811337, "tokens": 64, "tps": 77.97609697620615}
+{"seq": 51, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8267227001488209, "ttft_s": 0.01582520012743771, "tokens": 64, "tps": 77.69169346105852}
+{"seq": 52, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8188912000041455, "ttft_s": 0.01506080012768507, "tokens": 64, "tps": 78.37474174861063}
+{"seq": 53, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8319477001205087, "ttft_s": 0.016147100133821368, "tokens": 64, "tps": 77.22475320688422}
+{"seq": 54, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8207290000282228, "ttft_s": 0.015109000029042363, "tokens": 64, "tps": 78.20064050056365}
+{"seq": 55, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8230059000197798, "ttft_s": 0.016002899967134, "tokens": 64, "tps": 78.06662428254928}
+{"seq": 56, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8179306001402438, "ttft_s": 0.015065600164234638, "tokens": 64, "tps": 78.46898295713792}
+{"seq": 57, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8233835999853909, "ttft_s": 0.01584549993276596, "tokens": 64, "tps": 78.01489489585008}
+{"seq": 58, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8174648999702185, "ttft_s": 0.01571969990618527, "tokens": 64, "tps": 78.57858081965237}
+{"seq": 59, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8346824999898672, "ttft_s": 0.014652600046247244, "tokens": 64, "tps": 76.8264669426462}
+{"seq": 60, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8759837998077273, "ttft_s": 0.014990899944677949, "tokens": 64, "tps": 73.17133510627191}
+{"seq": 61, "phase": "warm", "ok": true, "error": null, "wall_s": 0.9088707000482827, "ttft_s": 0.01626550010405481, "tokens": 64, "tps": 70.57991596277547}
+{"seq": 62, "phase": "warm", "ok": true, "error": null, "wall_s": 0.842182399937883, "ttft_s": 0.01599710015580058, "tokens": 64, "tps": 76.25408006728891}
+{"seq": 63, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8311938000842929, "ttft_s": 0.015558799961581826, "tokens": 64, "tps": 77.24043228959246}
+{"seq": 64, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8411601001862437, "ttft_s": 0.015895300079137087, "tokens": 64, "tps": 76.3391338050812}
+{"seq": 65, "phase": "warm", "ok": true, "error": null, "wall_s": 0.833511000033468, "ttft_s": 0.015088600106537342, "tokens": 64, "tps": 76.97736524027773}
+{"seq": 66, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8274148998316377, "ttft_s": 0.014752099988982081, "tokens": 64, "tps": 77.52292834395494}
+{"seq": 67, "phase": "warm", "ok": true, "error": null, "wall_s": 0.81005569989793, "ttft_s": 0.014298100024461746, "tokens": 64, "tps": 79.16983766164155}
+{"seq": 68, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8208737000823021, "ttft_s": 0.014471200061962008, "tokens": 64, "tps": 78.12475779577932}
+{"seq": 69, "phase": "warm", "ok": true, "error": null, "wall_s": 0.828078200109303, "ttft_s": 0.014817100018262863, "tokens": 64, "tps": 77.465896245311}
+{"seq": 70, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8234924001153558, "ttft_s": 0.014739100122824311, "tokens": 64, "tps": 77.89767287574811}
+{"seq": 71, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8315349000040442, "ttft_s": 0.014591299928724766, "tokens": 64, "tps": 77.11670670312077}
+{"seq": 72, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8259582000318915, "ttft_s": 0.015107400016859174, "tokens": 64, "tps": 77.6961680235526}
+{"seq": 73, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8374195001088083, "ttft_s": 0.015926900086924434, "tokens": 64, "tps": 76.68967437846882}
+{"seq": 74, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8247939001303166, "ttft_s": 0.01575290015898645, "tokens": 64, "tps": 77.86997198192987}
+{"seq": 75, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8268031000625342, "ttft_s": 0.015963700134307146, "tokens": 64, "tps": 77.697260401476}
+{"seq": 76, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8235670998692513, "ttft_s": 0.016191599890589714, "tokens": 64, "tps": 78.03060657855615}
+{"seq": 77, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8351090000942349, "ttft_s": 0.016292799962684512, "tokens": 64, "tps": 76.94034386456748}
+{"seq": 78, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8202276998199522, "ttft_s": 0.014656299958005548, "tokens": 64, "tps": 78.20535834663012}
+{"seq": 79, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8351473000366241, "ttft_s": 0.015807799994945526, "tokens": 64, "tps": 76.89120321526704}
+{"seq": 80, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8263606999535114, "ttft_s": 0.015453599859029055, "tokens": 64, "tps": 77.69077369363222}
+{"seq": 81, "phase": "warm", "ok": true, "error": null, "wall_s": 0.818439400056377, "ttft_s": 0.015324800042435527, "tokens": 64, "tps": 78.44459557690317}
+{"seq": 82, "phase": "warm", "ok": true, "error": null, "wall_s": 0.824876100057736, "ttft_s": 0.01510800002142787, "tokens": 64, "tps": 77.80005164092685}
+{"seq": 83, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8338531998451799, "ttft_s": 0.014823899837210774, "tokens": 64, "tps": 76.92032507187106}
+{"seq": 84, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8217380999121815, "ttft_s": 0.015381000004708767, "tokens": 64, "tps": 78.12915643358144}
+{"seq": 85, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8295770001132041, "ttft_s": 0.015567300142720342, "tokens": 64, "tps": 77.39465512792341}
+{"seq": 86, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8166147000156343, "ttft_s": 0.01439690007828176, "tokens": 64, "tps": 78.53228886833458}
+{"seq": 87, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8239941000938416, "ttft_s": 0.01555250003002584, "tokens": 64, "tps": 77.92770683129986}
+{"seq": 88, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8358757998794317, "ttft_s": 0.016619999893009663, "tokens": 64, "tps": 76.89905887885583}
+{"seq": 89, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8257867998909205, "ttft_s": 0.01584869995713234, "tokens": 64, "tps": 77.7837219969652}
+{"seq": 90, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8409354998730123, "ttft_s": 0.01778510003350675, "tokens": 64, "tps": 76.5352237115884}
+{"seq": 91, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8233143999241292, "ttft_s": 0.01632389985024929, "tokens": 64, "tps": 78.06783350514331}
+{"seq": 92, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8358998000621796, "ttft_s": 0.015562199987471104, "tokens": 64, "tps": 76.79765013119302}
+{"seq": 93, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8224140000529587, "ttft_s": 0.015796800144016743, "tokens": 64, "tps": 78.10396307828793}
+{"seq": 94, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8166515999473631, "ttft_s": 0.01437760004773736, "tokens": 64, "tps": 78.52678761605395}
+{"seq": 95, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8104600999504328, "ttft_s": 0.014542799908667803, "tokens": 64, "tps": 79.15395229717225}
+{"seq": 96, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8301320001482964, "ttft_s": 0.014944900060072541, "tokens": 64, "tps": 77.28287161705799}
+{"seq": 97, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8982667000964284, "ttft_s": 0.014969400130212307, "tokens": 64, "tps": 71.32366418691599}
+{"seq": 98, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8760497001931071, "ttft_s": 0.01604760019108653, "tokens": 64, "tps": 73.25563507327712}
+{"seq": 99, "phase": "warm", "ok": true, "error": null, "wall_s": 0.858999100048095, "ttft_s": 0.015439100097864866, "tokens": 64, "tps": 74.68348428531105}
+{"seq": 100, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8520977001171559, "ttft_s": 0.015293400036171079, "tokens": 64, "tps": 75.28642000752498}
+{"seq": 101, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8485130001790822, "ttft_s": 0.01584600005298853, "tokens": 64, "tps": 75.66049812285067}
+{"seq": 102, "phase": "warm", "ok": true, "error": null, "wall_s": 0.8379045999608934, "ttft_s": 0.015432899817824364, "tokens": 64, "tps": 76.59838021057885}
+{"seq": 103, "phase": "probe", "client": 0, "ok": true, "error": null, "wall_s": 1.2622173000127077, "ttft_s": 0.022704399889335036, "tokens": 64, "tps": 50.82641737228342}
+{"seq": 104, "phase": "probe", "client": 0, "ok": true, "error": null, "wall_s": 1.2240619999356568, "ttft_s": 0.023706200066953897, "tokens": 61, "tps": 49.98517939977706}
+{"seq": 105, "phase": "probe", "client": 0, "ok": true, "error": null, "wall_s": 1.2330769000109285, "ttft_s": 0.03498069988563657, "tokens": 61, "tps": 50.07945104385228}
+{"seq": 106, "phase": "probe", "client": 0, "ok": true, "error": null, "wall_s": 1.2357361000031233, "ttft_s": 0.035679500084370375, "tokens": 61, "tps": 49.99764178128112}
+{"seq": 107, "phase": "probe", "client": 0, "ok": true, "error": null, "wall_s": 1.272564599988982, "ttft_s": 0.03454030002467334, "tokens": 64, "tps": 50.88753104589001}
+{"seq": 108, "phase": "probe", "client": 0, "ok": true, "error": null, "wall_s": 1.2703456000890583, "ttft_s": 0.0340915999840945, "tokens": 64, "tps": 50.96040133714512}
+{"seq": 109, "phase": "probe", "client": 0, "ok": true, "error": null, "wall_s": 1.2801942999940366, "ttft_s": 0.03426679992116988, "tokens": 64, "tps": 50.56473991971083}
+{"seq": 110, "phase": "probe", "client": 0, "ok": true, "error": null, "wall_s": 1.2624703999608755, "ttft_s": 0.035303999902680516, "tokens": 64, "tps": 51.337781084140175}
+{"seq": 111, "phase": "probe", "client": 1, "ok": true, "error": null, "wall_s": 1.2627835001330823, "ttft_s": 0.023556699976325035, "tokens": 64, "tps": 50.83815165394321}
+{"seq": 112, "phase": "probe", "client": 1, "ok": true, "error": null, "wall_s": 1.2583240000531077, "ttft_s": 0.02285100007429719, "tokens": 64, "tps": 50.992615784465144}
+{"seq": 113, "phase": "probe", "client": 1, "ok": true, "error": null, "wall_s": 1.2732115997932851, "ttft_s": 0.036890699993819, "tokens": 64, "tps": 50.95764377211348}
+{"seq": 114, "phase": "probe", "client": 1, "ok": true, "error": null, "wall_s": 1.2752708999905735, "ttft_s": 0.03486110013909638, "tokens": 64, "tps": 50.78966645341195}
+{"seq": 115, "phase": "probe", "client": 1, "ok": true, "error": null, "wall_s": 1.2720691999420524, "ttft_s": 0.03453429997898638, "tokens": 64, "tps": 50.90765521188956}
+{"seq": 116, "phase": "probe", "client": 1, "ok": true, "error": null, "wall_s": 1.2709890000987798, "ttft_s": 0.033904600189998746, "tokens": 64, "tps": 50.92619388349367}
+{"seq": 117, "phase": "probe", "client": 1, "ok": true, "error": null, "wall_s": 1.2801214999053627, "ttft_s": 0.034392100060358644, "tokens": 64, "tps": 50.572780900762695}
+{"seq": 118, "phase": "probe", "client": 1, "ok": true, "error": null, "wall_s": 1.2251045000739396, "ttft_s": 0.034479100024327636, "tokens": 64, "tps": 52.91336804789724}

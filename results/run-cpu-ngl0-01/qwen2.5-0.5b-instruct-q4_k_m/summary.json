@@ -1,0 +1,110 @@
+{
+  "model_file": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+  "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+  "model_bytes": 491400032,
+  "engine_file": "llama-server.exe",
+  "engine_sha256": "b19e12d274271e9d9aa0a868dcb19167e9a9fffe1e7cdede76051ba82ecdbb13",
+  "engine_bytes": 10240,
+  "engine_fingerprint": {
+    "version_line": "version: 1.1.0-dev (build 12864, commit 2924a0e26)",
+    "build": 12864,
+    "commit": "2924a0e26",
+    "toolchain": "Clang 22.1.8 for Windows x86_64"
+  },
+  "launch_cmd": [
+    "D:\\emb\\.tools\\llamacpp-cuda-build\\llama-server.exe",
+    "-m",
+    "D:\\emb\\.tools\\models\\qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "52488",
+    "-ngl",
+    "0"
+  ],
+  "device": {
+    "type": "cpu",
+    "requested_ngl": 0
+  },
+  "prompt": "Explain in one short paragraph why the sky is blue.",
+  "max_tokens": 64,
+  "temperature": 0,
+  "n_warm_requested": 100,
+  "n_warmup": 2,
+  "protocol_version": "v3",
+  "prompt_set_version": "v1",
+  "env": {
+    "os": "Windows-10-10.0.26200-SP0",
+    "machine": "AMD64",
+    "cpu": "Intel64 Family 6 Model 85 Stepping 7, GenuineIntel",
+    "cpu_name": "Intel(R) Xeon(R) Gold 6234 CPU @ 3.30GHz",
+    "cores_logical": 16,
+    "system_total_bytes": 137006432256,
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "tool_version": "0.3.0",
+    "protocol_version": "v3",
+    "prompt_set_version": "v1",
+    "recorded_at_utc": "2026-11-30T15:52:25.210402+00:00"
+  },
+  "rss": {
+    "canon": "working_set",
+    "last_bytes": 1323933696,
+    "os_peak_bytes": 1329037312,
+    "poll_samples": 1521,
+    "poll_interval_s": 0.05
+  },
+  "vram": null,
+  "offload": null,
+  "summary": {
+    "warm_requested": 100,
+    "warm_ok": 100,
+    "warm_failed": 0,
+    "failures": [],
+    "wall": {
+      "metric": "wall_s",
+      "n": 100,
+      "p50": 0.826999300159514,
+      "p95": 0.8520977001171559,
+      "p99": 0.8982667000964284,
+      "min": 0.81005569989793,
+      "max": 0.9088707000482827,
+      "p95_is_max": false,
+      "p99_is_max": false
+    },
+    "ttft": {
+      "metric": "ttft_s",
+      "n": 100,
+      "p50": 0.015439100097864866,
+      "p95": 0.01632389985024929,
+      "p99": 0.01778510003350675,
+      "min": 0.014154500095173717,
+      "max": 0.01809210004284978,
+      "p95_is_max": false,
+      "p99_is_max": false
+    },
+    "tps": {
+      "metric": "tps",
+      "n": 100,
+      "p50": 77.63480514784563,
+      "p95": 78.53228886833458,
+      "p99": 79.15395229717225,
+      "min": 70.57991596277547,
+      "max": 79.16983766164155,
+      "p95_is_max": false,
+      "p99_is_max": false
+    },
+    "tps_undefined": 0,
+    "cold": {
+      "wall_s": 1.2881871999707073
+    }
+  },
+  "concurrency_probe": {
+    "clients": 2,
+    "per_client": 8,
+    "ok": 16,
+    "failed": 0,
+    "wall_p50": 1.2627835001330823,
+    "wall_max": 1.2801942999940366,
+    "errors": []
+  }
+}
