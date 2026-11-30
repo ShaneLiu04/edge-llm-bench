@@ -1,0 +1,31 @@
+"""Server-sent-events stream parser for OpenAI-style chat completions.
+
+Protocol v1 token definition: one token = one SSE ``data:`` event whose
+``choices[0].delta.content`` is a non-empty string. Comment lines (leading
+``:``) and non-``data:`` lines are ignored. The stream ends at ``[DONE]``.
+"""
+import json
+from typing import Iterable, Iterator, Tuple
+
+
+def parse_sse(lines: Iterable[bytes]) -> Iterator[Tuple[str, object]]:
+    for raw in lines:
+        line = raw.decode("utf-8", errors="replace").strip()
+        if not line.startswith("data:"):
+            continue
+        payload = line[len("data:"):].strip()
+        if payload == "[DONE]":
+            yield ("done", None)
+            return
+        try:
+            obj = json.loads(payload)
+        except json.JSONDecodeError:
+            yield ("malformed", payload)
+            continue
+        choices = obj.get("choices") or []
+        if choices:
+            content = (choices[0].get("delta") or {}).get("content")
+            if content:
+                yield ("token", content)
+                continue
+        yield ("meta", obj)

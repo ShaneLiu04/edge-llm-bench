@@ -1,0 +1,75 @@
+"""Command line entry point."""
+import argparse
+import os
+import sys
+
+from .prompts import PROMPT_V1
+from .report import render_report
+from .runner import run_model
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="edge-llm-bench",
+        description="Reproducible, honest benchmarks for small LLMs - every number carries its provenance.",
+    )
+    parser.add_argument("--engine", required=True, help="path to llama-server binary")
+    parser.add_argument("--model", required=True, action="append",
+                        help="path to a .gguf model file (repeatable)")
+    parser.add_argument("--out", default="results", help="output root directory")
+    parser.add_argument("--n", type=int, default=30, help="warm samples per model")
+    parser.add_argument("--warmup", type=int, default=2, help="unrecorded warmup requests")
+    parser.add_argument("--max-tokens", type=int, default=64)
+    parser.add_argument("--smoke", action="store_true",
+                        help="fast sanity run: n=3, warmup=1, max_tokens=32")
+    parser.add_argument("--concurrency-probe", action="store_true",
+                        help="additionally run a 2-client barrier-aligned probe on every model")
+    parser.add_argument("--probe-clients", type=int, default=2)
+    parser.add_argument("--probe-per-client", type=int, default=8)
+    args = parser.parse_args(argv)
+
+    n_warm, n_warmup, max_tokens = args.n, args.warmup, args.max_tokens
+    if args.smoke:
+        n_warm, n_warmup, max_tokens = 3, 1, 32
+
+    summaries = []
+    for model_path in args.model:
+        model_tag = os.path.splitext(os.path.basename(model_path))[0]
+        out_dir = os.path.join(args.out, model_tag)
+        print(f"[bench] {model_tag}: engine up, running protocol "
+              f"(cold 1 + warmup {n_warmup} + warm {n_warm})", flush=True)
+        summary = run_model(
+            engine_path=args.engine,
+            model_path=model_path,
+            out_dir=out_dir,
+            prompt=PROMPT_V1,
+            n_warm=n_warm,
+            n_warmup=n_warmup,
+            max_tokens=max_tokens,
+            concurrency_probe=args.concurrency_probe,
+            probe_clients=args.probe_clients,
+            probe_per_client=args.probe_per_client,
+        )
+        st = summary["summary"]
+        wall = st.get("wall")
+        ttft = st.get("ttft")
+        print(f"[bench] {model_tag}: ok {st['warm_ok']}/{st['warm_requested']}, "
+              f"wall P50 {_ms(wall['p50']) if wall else 'n/a'}, "
+              f"ttft P50 {_ms(ttft['p50']) if ttft else 'n/a'}", flush=True)
+        summaries.append(summary)
+
+    report = render_report(summaries)
+    report_path = os.path.join(args.out, "REPORT.md")
+    os.makedirs(args.out, exist_ok=True)
+    with open(report_path, "w", encoding="utf-8") as fh:
+        fh.write(report)
+    print(f"[bench] report written: {report_path}", flush=True)
+    return 0
+
+
+def _ms(seconds):
+    return f"{seconds * 1000:.1f}" if seconds is not None else "n/a"
+
+
+if __name__ == "__main__":
+    sys.exit(main())
