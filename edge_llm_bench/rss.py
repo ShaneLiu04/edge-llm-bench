@@ -8,8 +8,6 @@ cannot be silently missed.
 """
 import platform
 import threading
-import time
-from typing import Optional
 
 _IS_WINDOWS = platform.system() == "Windows"
 
@@ -36,7 +34,7 @@ if _IS_WINDOWS:
     _PROCESS_QUERY_INFORMATION = 0x0400
     _PROCESS_VM_READ = 0x0010
 
-    def _query(pid: int) -> Optional[tuple]:
+    def _query(pid: int) -> tuple | None:
         handle = _KERNEL32.OpenProcess(
             _PROCESS_QUERY_INFORMATION | _PROCESS_VM_READ, False, pid
         )
@@ -73,10 +71,10 @@ if _IS_WINDOWS:
 
 else:
 
-    def _query(pid: int) -> Optional[tuple]:
+    def _query(pid: int) -> tuple | None:
         try:
             rss = hwm = None
-            with open(f"/proc/{pid}/status", "r", encoding="utf-8") as fh:
+            with open(f"/proc/{pid}/status", encoding="utf-8") as fh:
                 for line in fh:
                     if line.startswith("VmRSS:"):
                         rss = int(line.split()[1]) * 1024
@@ -89,7 +87,7 @@ else:
             return None
 
     def system_total_bytes() -> int:
-        with open("/proc/meminfo", "r", encoding="utf-8") as fh:
+        with open("/proc/meminfo", encoding="utf-8") as fh:
             for line in fh:
                 if line.startswith("MemTotal:"):
                     return int(line.split()[1]) * 1024
@@ -106,8 +104,8 @@ class RssPoller:
         self._pid = pid
         self._interval = interval_s
         self._stop = threading.Event()
-        self._thread: Optional[threading.Thread] = None
-        self.last_bytes: Optional[int] = None
+        self._thread: threading.Thread | None = None
+        self.last_bytes: int | None = None
         self.samples = 0
 
     def start(self) -> None:

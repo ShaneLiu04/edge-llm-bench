@@ -6,10 +6,10 @@ event whose ``choices[0].delta.content`` is a non-empty string. Comment lines
 ``[DONE]``.
 """
 import json
-from typing import Iterable, Iterator, Tuple
+from collections.abc import Iterable, Iterator
 
 
-def parse_sse(lines: Iterable[bytes]) -> Iterator[Tuple[str, object]]:
+def parse_sse(lines: Iterable[bytes]) -> Iterator[tuple[str, object]]:
     for raw in lines:
         line = raw.decode("utf-8", errors="replace").strip()
         if not line.startswith("data:"):

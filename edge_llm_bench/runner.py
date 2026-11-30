@@ -4,7 +4,7 @@ import os
 import threading
 from datetime import datetime, timezone
 
-from . import PROTOCOL_VERSION, PROMPT_SET_VERSION
+from . import PROMPT_SET_VERSION, PROTOCOL_VERSION
 from .engine import LlamaServer
 from .provenance import env_fingerprint, sha256_file
 from .request import chat_stream_once
@@ -30,7 +30,9 @@ def _record(seq: int, phase: str, sample: dict) -> dict:
     return record
 
 
-def _concurrency_probe(base_url: str, prompt: str, max_tokens: int, clients: int, per_client: int) -> tuple:
+def _concurrency_probe(
+    base_url: str, prompt: str, max_tokens: int, clients: int, per_client: int
+) -> tuple[dict, list[dict]]:
     barrier = threading.Barrier(clients)
     results: list = [[] for _ in range(clients)]
     errors: list = [[] for _ in range(clients)]
@@ -38,16 +40,24 @@ def _concurrency_probe(base_url: str, prompt: str, max_tokens: int, clients: int
     def worker(idx: int) -> None:
         try:
             barrier.wait(timeout=30.0)
-            for _ in range(per_client):
-                sample = chat_stream_once(base_url, prompt, max_tokens)
-                (results[idx] if sample["ok"] else errors[idx]).append(sample)
         except Exception as exc:
-            # A probe client that dies is data, not a crash: record the failure
-            # so "every request ever issued is recorded" still holds.
+            # Could not even line up with the other clients: that is data.
             errors[idx].append({
-                "ok": False, "error": f"unhandled: {type(exc).__name__}: {exc}",
+                "ok": False, "error": f"barrier: {type(exc).__name__}: {exc}",
                 "wall_s": None, "ttft_s": None, "tokens": 0, "tps": None,
             })
+            return
+        for _ in range(per_client):
+            try:
+                sample = chat_stream_once(base_url, prompt, max_tokens)
+            except Exception as exc:
+                # A request that dies is data, not a crash: record the failure
+                # and keep probing — one bad request must not cancel the rest.
+                sample = {
+                    "ok": False, "error": f"unhandled: {type(exc).__name__}: {exc}",
+                    "wall_s": None, "ttft_s": None, "tokens": 0, "tps": None,
+                }
+            (results[idx] if sample["ok"] else errors[idx]).append(sample)
 
     threads = [threading.Thread(target=worker, args=(i,)) for i in range(clients)]
     for t in threads:
@@ -95,22 +105,26 @@ def run_model(
     tag = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     server = LlamaServer(engine_path, model_path, os.path.join(out_dir, f"engine-{tag}.log"))
     server.start()
-    poller = RssPoller(server.proc.pid)
-    poller.start()
 
-    records: list = []
+    records: list[dict] = []
     seq = 0
+    probe: dict | None = None
+    rss: dict | None = None
+    poller: RssPoller | None = None
     try:
+        poller = RssPoller(server.pid)
+        poller.start()
         cold = chat_stream_once(server.base_url, prompt, max_tokens)
         records.append(_record(seq, "cold", cold))
         seq += 1
         for _ in range(n_warmup):
-            records.append(_record(seq, "warmup", chat_stream_once(server.base_url, prompt, max_tokens)))
+            sample = chat_stream_once(server.base_url, prompt, max_tokens)
+            records.append(_record(seq, "warmup", sample))
             seq += 1
         for _ in range(n_warm):
-            records.append(_record(seq, "warm", chat_stream_once(server.base_url, prompt, max_tokens)))
+            sample = chat_stream_once(server.base_url, prompt, max_tokens)
+            records.append(_record(seq, "warm", sample))
             seq += 1
-        probe = None
         if concurrency_probe:
             probe, probe_records = _concurrency_probe(
                 server.base_url, prompt, max_tokens, probe_clients, probe_per_client
@@ -121,12 +135,16 @@ def run_model(
     finally:
         # Persist samples BEFORE teardown: protocol §1 says every request ever
         # issued is recorded, so a teardown failure must never cost us data.
-        samples_path = os.path.join(out_dir, "samples.jsonl")
-        with open(samples_path, "w", encoding="utf-8") as fh:
-            for record in records:
-                fh.write(json.dumps(record, ensure_ascii=False) + "\n")
-        rss = poller.stop()
-        server.stop()
+        # Nested finally: even a failed samples write must not leak the engine.
+        try:
+            samples_path = os.path.join(out_dir, "samples.jsonl")
+            with open(samples_path, "w", encoding="utf-8") as fh:
+                for record in records:
+                    fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+        finally:
+            if poller is not None:
+                rss = poller.stop()
+            server.stop()
 
     summary = {
         "model_file": os.path.basename(model_path),

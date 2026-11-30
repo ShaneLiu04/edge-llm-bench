@@ -5,7 +5,7 @@ import platform
 import sys
 from datetime import datetime, timezone
 
-from . import PROTOCOL_VERSION, PROMPT_SET_VERSION, __version__
+from . import PROMPT_SET_VERSION, PROTOCOL_VERSION, __version__
 from .rss import system_total_bytes
 
 
@@ -42,7 +42,7 @@ def _cpu_name_marketing() -> str:
             pass
     else:
         try:
-            with open("/proc/cpuinfo", "r", encoding="utf-8") as fh:
+            with open("/proc/cpuinfo", encoding="utf-8") as fh:
                 for line in fh:
                     if line.startswith("model name"):
                         return line.split(":", 1)[1].strip()

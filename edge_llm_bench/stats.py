@@ -9,13 +9,12 @@ tail quantile (seventh-critique finding G1: at n=30, P99 == max — the same
 number under two names).
 """
 import math
-from typing import List, Optional
 
 P99_MIN_N = 100
 P95_MIN_N = 20
 
 
-def percentile_nearest_rank(samples: List[float], p: float) -> float:
+def percentile_nearest_rank(samples: list[float], p: float) -> float:
     if not samples:
         raise ValueError("samples must be non-empty")
     if not 0.0 < p <= 100.0:
@@ -30,7 +29,7 @@ def rank_position(p: float, n: int) -> int:
     return max(1, math.ceil(p / 100.0 * n))
 
 
-def summarize(name: str, samples: List[float]) -> dict:
+def summarize(name: str, samples: list[float]) -> dict:
     n = len(samples)
     peak = max(samples)
     p50 = percentile_nearest_rank(samples, 50)
@@ -49,7 +48,7 @@ def summarize(name: str, samples: List[float]) -> dict:
     }
 
 
-def summarize_run(records: List[dict]) -> dict:
+def summarize_run(records: list[dict]) -> dict:
     """Build the summary block from warm-phase sample records.
 
     Failed requests are counted, never dropped. tps is undefined when a
@@ -80,7 +79,7 @@ def summarize_run(records: List[dict]) -> dict:
     return summary
 
 
-def pct(values: List[float], p: float) -> Optional[float]:
+def pct(values: list[float], p: float) -> float | None:
     if not values:
         return None
     return percentile_nearest_rank(values, p)

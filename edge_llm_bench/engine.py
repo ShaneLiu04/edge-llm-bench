@@ -5,7 +5,6 @@ import subprocess
 import time
 import urllib.error
 import urllib.request
-from typing import List, Optional
 
 
 def free_port() -> int:
@@ -22,20 +21,26 @@ class LlamaServer:
         engine_path: str,
         model_path: str,
         log_path: str,
-        port: Optional[int] = None,
-        extra_args: Optional[List[str]] = None,
+        port: int | None = None,
+        extra_args: list[str] | None = None,
     ):
         self.engine_path = os.path.abspath(engine_path)
         self.model_path = os.path.abspath(model_path)
         self.log_path = os.path.abspath(log_path)
         self.port = port if port is not None else free_port()
         self.extra_args = list(extra_args or [])
-        self.proc: Optional[subprocess.Popen] = None
-        self.launch_cmd: List[str] = []
+        self.proc: subprocess.Popen | None = None
+        self.launch_cmd: list[str] = []
 
     @property
     def base_url(self) -> str:
         return f"http://127.0.0.1:{self.port}"
+
+    @property
+    def pid(self) -> int:
+        if self.proc is None:
+            raise RuntimeError("engine not started")
+        return self.proc.pid
 
     def start(self, timeout_s: float = 300.0) -> None:
         self.launch_cmd = [
@@ -44,7 +49,9 @@ class LlamaServer:
             "--host", "127.0.0.1",
             "--port", str(self.port),
         ] + self.extra_args
-        log_fh = open(self.log_path, "wb")
+        # The handle is intentionally not a with-block: it is handed to Popen
+        # and closed by the parent immediately after (child keeps its copy).
+        log_fh = open(self.log_path, "wb")  # noqa: SIM115
         try:
             self.proc = subprocess.Popen(
                 self.launch_cmd,

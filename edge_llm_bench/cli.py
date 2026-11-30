@@ -12,7 +12,8 @@ from .runner import run_model
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(
         prog="edge-llm-bench",
-        description="Reproducible, honest benchmarks for small LLMs - every number carries its provenance.",
+        description="Reproducible, honest benchmarks for small LLMs - "
+                    "every number carries its provenance.",
     )
     parser.add_argument("--engine", help="path to llama-server binary")
     parser.add_argument("--model", action="append",
@@ -23,8 +24,10 @@ def main(argv=None) -> int:
                              " floor), and cross-model deltas vs that floor;"
                              " writes COMPARE.md into the first root")
     parser.add_argument("--out", default="results", help="output root directory")
-    parser.add_argument("--n", type=int, default=100,
-                        help="warm samples per model (protocol v2 default 100: a labeled P99 needs n>=100)")
+    parser.add_argument(
+        "--n", type=int, default=100,
+        help="warm samples per model (protocol v2 default 100: a labeled P99 needs n>=100)",
+    )
     parser.add_argument("--warmup", type=int, default=2, help="unrecorded warmup requests")
     parser.add_argument("--max-tokens", type=int, default=64)
     parser.add_argument("--smoke", action="store_true",

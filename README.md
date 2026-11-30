@@ -25,7 +25,7 @@ It is versioned; numbers across protocol versions are not comparable.
 
 ## Quickstart
 
-Requires Python ≥ 3.9 (zero third-party dependencies), a `llama-server`
+Requires Python ≥ 3.10 (zero third-party dependencies), a `llama-server`
 binary (build it from [llama.cpp](https://github.com/ggml-org/llama.cpp) or
 use your distribution's), and any GGUF model.
 

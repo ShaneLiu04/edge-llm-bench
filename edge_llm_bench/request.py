@@ -38,7 +38,7 @@ def chat_stream_once(base_url: str, prompt: str, max_tokens: int, timeout_s: flo
         with urllib.request.urlopen(req, timeout=timeout_s) as resp:
             if resp.status != 200:
                 raise RequestFailure(f"http status {resp.status}")
-            for event, payload in parse_sse(resp):
+            for event, _payload in parse_sse(resp):
                 if event == "token":
                     if ttft is None:
                         ttft = time.perf_counter() - start

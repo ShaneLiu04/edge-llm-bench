@@ -1,20 +1,19 @@
 """Markdown report generation: the results table is the product."""
-from typing import List, Optional
 
 
-def _ms(seconds: Optional[float]) -> str:
+def _ms(seconds: float | None) -> str:
     if seconds is None:
         return "n/a"
     return f"{seconds * 1000:.1f}"
 
 
-def _mbi(bytes_value: Optional[int]) -> str:
+def _mbi(bytes_value: int | None) -> str:
     if bytes_value is None:
         return "n/a"
     return f"{bytes_value / (1 << 20):.0f}"
 
 
-def _cell(block: Optional[dict], key: str) -> str:
+def _cell(block: dict | None, key: str) -> str:
     if not block:
         return "n/a"
     value = _ms(block.get(key))
@@ -25,9 +24,9 @@ def _cell(block: Optional[dict], key: str) -> str:
     return value
 
 
-def render_report(summaries: List[dict], single_machine: bool = True) -> str:
+def render_report(summaries: list[dict], single_machine: bool = True) -> str:
     env = summaries[0]["env"] if summaries else {}
-    lines: List[str] = []
+    lines: list[str] = []
     lines.append("# edge-llm-bench results")
     lines.append("")
     lines.append(f"- protocol: `{env.get('protocol_version', 'v2')}`"
@@ -48,7 +47,8 @@ def render_report(summaries: List[dict], single_machine: bool = True) -> str:
                      " listed above, not your hardware. Re-run the protocol locally before"
                      " citing any figure for a different machine.")
     lines.append("")
-    lines.append("| model | sha256[:12] | size MiB | ttft P50/P95 ms | tps P50 | wall P50/P95/P99 ms | peak RSS MiB | n ok/req | failures |")
+    lines.append("| model | sha256[:12] | size MiB | ttft P50/P95 ms | tps P50 | "
+                 "wall P50/P95/P99 ms | peak RSS MiB | n ok/req | failures |")
     lines.append("|---|---|---|---|---|---|---|---|---|")
     for s in summaries:
         st = s["summary"]
@@ -57,19 +57,19 @@ def render_report(summaries: List[dict], single_machine: bool = True) -> str:
         tps = st.get("tps")
         tps50 = f"{tps['p50']:.1f}" if tps else "n/a"
         rss_peak = s["rss"].get("os_peak_bytes") or s["rss"].get("last_bytes")
-        lines.append(
-            "| `{m}` | `{h}` | {sz} | {a} / {b} | {c} | {d} / {e} / {f} | {r} | {n}/{q} | {fl} |".format(
-                m=s["model_file"],
-                h=s["model_sha256"][:12],
-                sz=_mbi(s["model_bytes"]),
-                a=_cell(ttft, "p50"), b=_cell(ttft, "p95"),
-                c=tps50,
-                d=_cell(wall, "p50"), e=_cell(wall, "p95"), f=_cell(wall, "p99"),
-                r=_mbi(rss_peak),
-                n=st["warm_ok"], q=st["warm_requested"],
-                fl=st["warm_failed"],
-            )
-        )
+        row = ("| `{m}` | `{h}` | {sz} | {a} / {b} | {c} | "
+               "{d} / {e} / {f} | {r} | {n}/{q} | {fl} |")
+        lines.append(row.format(
+            m=s["model_file"],
+            h=s["model_sha256"][:12],
+            sz=_mbi(s["model_bytes"]),
+            a=_cell(ttft, "p50"), b=_cell(ttft, "p95"),
+            c=tps50,
+            d=_cell(wall, "p50"), e=_cell(wall, "p95"), f=_cell(wall, "p99"),
+            r=_mbi(rss_peak),
+            n=st["warm_ok"], q=st["warm_requested"],
+            fl=st["warm_failed"],
+        ))
     if summaries:
         from .stats import rank_position
         flagged = any(

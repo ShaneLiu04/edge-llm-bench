@@ -1,6 +1,6 @@
 import os
 
-from edge_llm_bench import PROTOCOL_VERSION, PROMPT_SET_VERSION
+from edge_llm_bench import PROMPT_SET_VERSION, PROTOCOL_VERSION
 from edge_llm_bench.provenance import env_fingerprint, sha256_file
 
 

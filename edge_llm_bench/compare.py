@@ -10,7 +10,6 @@ import glob
 import json
 import os
 import statistics
-from typing import Dict, List, Optional, Tuple
 
 METRICS = (
     ("wall_p50", "wall P50", "ms"),
@@ -21,7 +20,7 @@ METRICS = (
 )
 
 
-def _extract(summary: dict) -> Optional[dict]:
+def _extract(summary: dict) -> dict | None:
     """Pull the compare-relevant scalars out of one run's summary.json.
 
     wall/ttft are stored in seconds; compared in milliseconds."""
@@ -42,7 +41,7 @@ def _extract(summary: dict) -> Optional[dict]:
     return values
 
 
-def load_run(root: str) -> Dict[str, dict]:
+def load_run(root: str) -> dict[str, dict]:
     """Read every <root>/<model>/summary.json; return {model_tag: values}."""
     runs = {}
     for path in sorted(glob.glob(os.path.join(root, "*", "summary.json"))):
@@ -55,12 +54,12 @@ def load_run(root: str) -> Dict[str, dict]:
     return runs
 
 
-def _series(loaded: List[dict], tag: str, metric: str) -> List[float]:
+def _series(loaded: list[dict], tag: str, metric: str) -> list[float]:
     return [run[tag][metric] for run in loaded
             if tag in run and run[tag].get(metric) is not None]
 
 
-def _spread(series: List[float]) -> Optional[float]:
+def _spread(series: list[float]) -> float | None:
     """Relative min-max spread in percent. None when fewer than 2 values."""
     if len(series) < 2:
         return None
@@ -70,8 +69,8 @@ def _spread(series: List[float]) -> Optional[float]:
     return (high - low) / low * 100.0
 
 
-def _delta_and_noise(loaded: List[dict], a: str, b: str,
-                     metric: str) -> Optional[Tuple[float, float]]:
+def _delta_and_noise(loaded: list[dict], a: str, b: str,
+                     metric: str) -> tuple[float, float] | None:
     """Delta of b relative to a (pooled medians), and the noise floor
     (the larger run-to-run spread of the two models)."""
     sa, sb = _series(loaded, a, metric), _series(loaded, b, metric)
@@ -83,7 +82,7 @@ def _delta_and_noise(loaded: List[dict], a: str, b: str,
     return delta, noise
 
 
-def compare_runs(roots: List[str]) -> str:
+def compare_runs(roots: list[str]) -> str:
     loaded = [load_run(root) for root in roots]
     loaded = [run for run in loaded if run]
     if len(loaded) < 2:
@@ -92,7 +91,7 @@ def compare_runs(roots: List[str]) -> str:
         )
     all_tags = sorted({tag for run in loaded for tag in run})
     run_names = [os.path.basename(os.path.normpath(root)) for root in roots]
-    lines: List[str] = []
+    lines: list[str] = []
     lines.append("# edge-llm-bench cross-run comparison")
     lines.append("")
     lines.append(f"- runs compared: {len(loaded)} ({', '.join(run_names)})")
