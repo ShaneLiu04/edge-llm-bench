@@ -90,12 +90,12 @@ def _expanded_secret(seed):
     return int.from_bytes(a, "little"), digest[32:]
 
 
-def public_key(seed):
+def public_key(seed: bytes) -> bytes:
     scalar, _ = _expanded_secret(seed)
     return _compress(_scalarmult(scalar, B))
 
 
-def sign(seed, message):
+def sign(seed: bytes, message: bytes) -> bytes:
     scalar, prefix = _expanded_secret(seed)
     enc_a = _compress(_scalarmult(scalar, B))
     r = int.from_bytes(hashlib.sha512(prefix + message).digest(), "little") % L
@@ -105,7 +105,7 @@ def sign(seed, message):
     return enc_r + s.to_bytes(32, "little")
 
 
-def verify(public, message, signature):
+def verify(public: bytes, message: bytes, signature: bytes) -> bool:
     if len(public) != 32 or len(signature) != 64:
         return False
     r_point = _decompress(signature[:32])

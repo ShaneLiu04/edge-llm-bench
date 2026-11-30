@@ -23,6 +23,14 @@ def _load_key(path):
     return seed
 
 
+def _write_json_private(path, payload):
+    """Write JSON with owner-only permissions (0600 on POSIX) — for key files."""
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        json.dump(payload, fh, indent=2)
+        fh.write("\n")
+
+
 def cmd_keygen(args):
     seed = os.urandom(32)
     payload = {
@@ -30,9 +38,7 @@ def cmd_keygen(args):
         "pubkey": public_key(seed).hex(),
         "warning": "private key material - do not commit, do not share",
     }
-    with open(args.out, "w", encoding="utf-8") as fh:
-        json.dump(payload, fh, indent=2)
-        fh.write("\n")
+    _write_json_private(args.out, payload)
     print(f"key written: {args.out}")
     print(f"pubkey: {payload['pubkey']}")
     return EXIT_OK

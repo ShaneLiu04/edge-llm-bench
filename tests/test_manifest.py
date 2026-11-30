@@ -153,3 +153,20 @@ def test_signed_and_pin_records_same_body_hash(model_file):
     pin = build_pin(model_file)
     assert signed["sha256"] == pin["sha256"]
     assert signed["size"] == pin["size"]
+
+
+def test_non_string_sha256_field_fails_cleanly(model_file):
+    """A malformed record must FAIL with a check line, never crash (M-4)."""
+    record = build_pin(model_file)
+    record["sha256"] = 12345
+    ok, checks, _ = verify_manifest(model_file, record)
+    assert not ok
+    assert any("must be strings" in c["message"] for c in checks)
+
+
+def test_non_string_file_field_fails_cleanly(model_file):
+    record = build_pin(model_file)
+    record["file"] = {"name": "tiny.gguf"}
+    ok, checks, _ = verify_manifest(model_file, record)
+    assert not ok
+    assert any("must be strings" in c["message"] for c in checks)

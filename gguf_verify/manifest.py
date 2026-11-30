@@ -21,7 +21,7 @@ from datetime import datetime, timezone
 
 from . import __version__
 from .ed25519 import public_key, sign, verify
-from .hashing import sha256_file, validate_gguf
+from .hashing import NotAGgufFile, sha256_file, validate_gguf
 
 BODY_FIELDS = ("file", "recorded_at_utc", "sha256", "size", "tool")
 
@@ -48,7 +48,6 @@ def build_manifest(key_seed, file_path):
     """Hash the file and return a signed manifest."""
     manifest = build_pin(file_path)
     manifest["pubkey"] = public_key(key_seed).hex()
-    manifest["sig"] = None
     manifest["sig"] = sign(key_seed, canonical_body_bytes(manifest)).hex()
     return manifest
 
@@ -78,6 +77,10 @@ def verify_manifest(file_path, manifest):
     if not require(not missing,
                    "all record fields present",
                    "record field missing: " + ", ".join(missing)):
+        return False, checks, details
+    if not require(isinstance(manifest["file"], str) and isinstance(manifest["sha256"], str),
+                   "file/sha256 fields are strings",
+                   "record field type invalid: 'file' and 'sha256' must be strings"):
         return False, checks, details
     mode = "signed manifest" if signed else "pin (TOFU)"
     require(True, f"record type: {mode}", "")
@@ -116,7 +119,7 @@ def verify_manifest(file_path, manifest):
     try:
         validate_gguf(file_path)
         require(True, "GGUF magic ok", "")
-    except Exception as exc:
+    except (NotAGgufFile, OSError) as exc:
         require(False, "", str(exc))
         return False, checks, details
 
