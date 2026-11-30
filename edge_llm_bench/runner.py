@@ -53,7 +53,7 @@ def _concurrency_probe(base_url: str, prompt: str, max_tokens: int, clients: int
         "ok": sum(len(g) for g in results),
         "failed": sum(len(g) for g in errors),
         "wall_p50": pct(walls, 50),
-        "wall_p99": pct(walls, 99),
+        "wall_max": max(walls) if walls else None,
         "errors": [s["error"] for group in errors for s in group][:10],
     }
     records: list = []
@@ -70,7 +70,7 @@ def run_model(
     model_path: str,
     out_dir: str,
     prompt: str,
-    n_warm: int = 30,
+    n_warm: int = 100,
     n_warmup: int = 2,
     max_tokens: int = 64,
     concurrency_probe: bool = False,

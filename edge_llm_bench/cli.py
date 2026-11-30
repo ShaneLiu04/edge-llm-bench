@@ -17,7 +17,8 @@ def main(argv=None) -> int:
     parser.add_argument("--model", required=True, action="append",
                         help="path to a .gguf model file (repeatable)")
     parser.add_argument("--out", default="results", help="output root directory")
-    parser.add_argument("--n", type=int, default=30, help="warm samples per model")
+    parser.add_argument("--n", type=int, default=100,
+                        help="warm samples per model (protocol v2 default 100: a labeled P99 needs n>=100)")
     parser.add_argument("--warmup", type=int, default=2, help="unrecorded warmup requests")
     parser.add_argument("--max-tokens", type=int, default=64)
     parser.add_argument("--smoke", action="store_true",
@@ -36,7 +37,7 @@ def main(argv=None) -> int:
     for model_path in args.model:
         model_tag = os.path.splitext(os.path.basename(model_path))[0]
         out_dir = os.path.join(args.out, model_tag)
-        print(f"[bench] {model_tag}: engine up, running protocol "
+        print(f"[bench] {model_tag}: engine up, running protocol v2 "
               f"(cold 1 + warmup {n_warmup} + warm {n_warm})", flush=True)
         summary = run_model(
             engine_path=args.engine,

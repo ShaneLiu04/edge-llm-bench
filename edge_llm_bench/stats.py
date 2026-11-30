@@ -1,6 +1,18 @@
-"""Percentile statistics for bench-protocol v1: nearest-rank, never the mean."""
+"""Percentile statistics for bench-protocol v2.
+
+Nearest-rank percentiles, never the mean. A percentile is only labeled as
+such when the sample size gives it meaning (protocol v2): P99 needs
+n >= 100, P95 needs n >= 20. Below the threshold the nearest-rank index
+lands on the maximum, so the value IS the maximum — summarize() flags this
+(p99_is_max / p95_is_max) and the report must present it as max, not as a
+tail quantile (seventh-critique finding G1: at n=30, P99 == max — the same
+number under two names).
+"""
 import math
 from typing import List, Optional
+
+P99_MIN_N = 100
+P95_MIN_N = 20
 
 
 def percentile_nearest_rank(samples: List[float], p: float) -> float:
@@ -13,14 +25,27 @@ def percentile_nearest_rank(samples: List[float], p: float) -> float:
     return ordered[idx]
 
 
+def rank_position(p: float, n: int) -> int:
+    """1-based rank of the nearest-rank percentile (for report footnotes)."""
+    return max(1, math.ceil(p / 100.0 * n))
+
+
 def summarize(name: str, samples: List[float]) -> dict:
+    n = len(samples)
+    peak = max(samples)
+    p50 = percentile_nearest_rank(samples, 50)
+    p95 = percentile_nearest_rank(samples, 95)
+    p99 = percentile_nearest_rank(samples, 99)
     return {
         "metric": name,
-        "n": len(samples),
-        "p50": percentile_nearest_rank(samples, 50),
-        "p99": percentile_nearest_rank(samples, 99),
+        "n": n,
+        "p50": p50,
+        "p95": p95,
+        "p99": p99,
         "min": min(samples),
-        "max": max(samples),
+        "max": peak,
+        "p95_is_max": n < P95_MIN_N or p95 == peak,
+        "p99_is_max": n < P99_MIN_N or p99 == peak,
     }
 
 

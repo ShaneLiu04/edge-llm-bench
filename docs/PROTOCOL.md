@@ -1,9 +1,22 @@
-# bench-protocol v1
+# bench-protocol v2
 
 The measurement specification behind every number this tool reports.
 Any change to this document requires a protocol version bump (v1 → v2);
 numbers across protocol versions are not comparable, and old results must be
 archived, never edited or deleted.
+
+## Changelog
+
+- **v2 (2026-11-30)** — statistics honesty (seventh-critique finding G1):
+  warm samples default 30 → **100**; P95 added to all reports; percentile
+  validity thresholds introduced (a labeled P99 needs n ≥ 100, a labeled
+  P95 needs n ≥ 20 — below the threshold the nearest-rank index lands on
+  the maximum, and the report must mark the value as max, not present it as
+  a tail quantile; at v1's n=30 the reported "P99" was in fact the maximum
+  — the same number under two names); the concurrency probe now reports
+  P50 and max only (16 samples cannot support a percentile). **v1 and v2
+  numbers are not comparable.**
+- **v1 (2026-11-30)** — initial protocol.
 
 ## 1. Philosophy
 
@@ -61,8 +74,9 @@ Per model, in order:
    green. Recorded separately; never mixed into warm statistics.
 2. **warmup** — 2 unrecorded requests (1 in smoke mode) to settle caches,
    allocator and branch predictors.
-3. **warm** — `n` recorded requests (default 30, smoke 3), issued serially,
-   one after another.
+3. **warm** — `n` recorded requests (default **100**, smoke 3), issued
+   serially, one after another. The default exists so that a labeled P99
+   has meaning (see §9).
 
 ## 7. Timing definitions
 
@@ -98,9 +112,18 @@ finding, not a bug.
 ## 9. Statistics
 
 Nearest-rank percentiles, computed on sorted samples:
-`index = ceil(p/100 * n) - 1`. Reported per metric: P50, P99, min, max, n.
-**The arithmetic mean is never reported** — latency distributions are
+`index = ceil(p/100 * n) - 1`. Reported per metric: P50, P95, P99, min, max,
+n. **The arithmetic mean is never reported** — latency distributions are
 multimodal and means hide exactly the tails that matter.
+
+**Percentile validity (v2):** a percentile is only labeled as such when the
+sample size gives the rank meaning. A labeled **P99 needs n ≥ 100**; a
+labeled **P95 needs n ≥ 20**. Below the threshold the nearest-rank index
+lands on the maximum — the value IS the maximum, and the report must mark it
+with an asterisk and a footnote, never present it as a tail quantile. At
+v1's default n=30, the reported "P99" was in fact the maximum; this defect
+is why v2 exists. Reports state the exact rank position of every percentile
+they print (e.g. "P99 = ordered sample #99 of 100").
 
 ## 10. Failure handling
 
@@ -113,9 +136,10 @@ never retried silently and never removed.
 
 `--concurrency-probe` runs, after the warm samples, a barrier-aligned probe:
 `k` threads (default 2) each issue `m` requests (default 8) with the same
-prompt. Reported: per-probe wall P50/P99, ok/total, and the ratio of probe
-P50 to single-client warm P50. The ratio is the honest cost of concurrency
-on this engine and machine.
+prompt — 16 samples, which cannot support a percentile. Reported: probe
+wall P50, probe wall max, ok/total, and the ratio of probe P50 to
+single-client warm P50. The ratio is the honest cost of concurrency on
+this engine and machine.
 
 ## 12. Output format
 
@@ -125,7 +149,9 @@ Per model, a run directory contains:
   `{"seq", "phase": "cold|warmup|warm|probe", "ok", "wall_s", "ttft_s", "tokens", "tps", "error"}`
   (probe-phase records additionally carry their client index);
 - `summary.json` — full provenance block, sampling parameters, RSS block,
-  per-metric nearest-rank statistics, failure list, optional probe block;
+  per-metric nearest-rank statistics (`p50`, `p95`, `p99`, `min`, `max`, `n`,
+  plus `p95_is_max` / `p99_is_max` validity flags per §9), failure list,
+  optional probe block (probe statistics: P50 and max only);
 - `engine-<tag>.log` — engine output for the run.
 
 `REPORT.md` in the output root renders the comparison table from the
@@ -140,17 +166,23 @@ summaries. The table is a view; `samples.jsonl` is the truth.
    version, in the report header.
 4. A results table without at least the possibility of bad news in it
    (failures column, undefined-tps counter, cold-start section) is not a
-   protocol v1 table.
+   protocol v2 table.
 
-## 14. Known limitations of v1
+## 14. Known limitations of v2
 
 Stated here so nobody has to discover them the hard way:
 
 1. **Background system load is not recorded.** Three same-day full runs on
    the development machine produced wall P50 spreads of up to ~20% with no
    protocol change. Cross-model differences smaller than observed run-to-run
-   spread are noise. (Load accounting is a v2 candidate.)
-2. Single fixed prompt, single engine, greedy decoding — v1 measures the
+   spread are noise. (Load accounting remains a future candidate; it did
+   not make the v2 cut because v2 spent its change budget on statistical
+   honesty.)
+2. Single fixed prompt, single engine, greedy decoding — v2 measures the
    serving stack, not application workloads.
 3. RSS is the engine process only; the client and OS page cache are out of
    scope.
+4. Even at n = 100, a P99 rests on a single sample (ordered sample #99 of
+   100). It is a legitimate nearest-rank quantile, but it is one
+   observation; treat cross-model P99 differences below ~25% as
+   unresolvable without more samples.
