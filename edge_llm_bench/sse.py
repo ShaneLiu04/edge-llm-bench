@@ -1,8 +1,9 @@
 """Server-sent-events stream parser for OpenAI-style chat completions.
 
-Protocol v1 token definition: one token = one SSE ``data:`` event whose
-``choices[0].delta.content`` is a non-empty string. Comment lines (leading
-``:``) and non-``data:`` lines are ignored. The stream ends at ``[DONE]``.
+Token definition (unchanged since protocol v1): one token = one SSE ``data:``
+event whose ``choices[0].delta.content`` is a non-empty string. Comment lines
+(leading ``:``) and non-``data:`` lines are ignored. The stream ends at
+``[DONE]``.
 """
 import json
 from typing import Iterable, Iterator, Tuple

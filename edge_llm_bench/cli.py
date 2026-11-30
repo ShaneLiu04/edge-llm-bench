@@ -38,7 +38,8 @@ def main(argv=None) -> int:
     if args.compare:
         report = compare_runs(args.compare)
         first = os.path.normpath(args.compare[0])
-        out_path = os.path.join(os.path.dirname(first), "COMPARE.md")
+        parent = os.path.dirname(first) or first
+        out_path = os.path.join(parent, "COMPARE.md")
         with open(out_path, "w", encoding="utf-8") as fh:
             fh.write(report)
         print(f"[bench] comparison written: {out_path}", flush=True)

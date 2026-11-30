@@ -9,11 +9,9 @@ from typing import List, Optional
 
 
 def free_port() -> int:
-    sock = socket.socket()
-    sock.bind(("127.0.0.1", 0))
-    port = sock.getsockname()[1]
-    sock.close()
-    return port
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
 
 
 class LlamaServer:
@@ -47,16 +45,19 @@ class LlamaServer:
             "--port", str(self.port),
         ] + self.extra_args
         log_fh = open(self.log_path, "wb")
-        self.proc = subprocess.Popen(
-            self.launch_cmd,
-            stdout=log_fh,
-            stderr=subprocess.STDOUT,
-            stdin=subprocess.DEVNULL,
-        )
+        try:
+            self.proc = subprocess.Popen(
+                self.launch_cmd,
+                stdout=log_fh,
+                stderr=subprocess.STDOUT,
+                stdin=subprocess.DEVNULL,
+            )
+        finally:
+            # The child keeps its inherited handle; the parent copy must not leak.
+            log_fh.close()
         deadline = time.monotonic() + timeout_s
         while time.monotonic() < deadline:
             if self.proc.poll() is not None:
-                log_fh.close()
                 raise RuntimeError(
                     f"engine exited rc={self.proc.returncode} during startup; see {self.log_path}"
                 )

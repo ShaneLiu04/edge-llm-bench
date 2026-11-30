@@ -1,4 +1,4 @@
-"""bench-protocol v1 runner: one model, full procedure, all samples recorded."""
+"""bench-protocol v2 runner: one model, full procedure, all samples recorded."""
 import json
 import os
 import threading
@@ -36,10 +36,18 @@ def _concurrency_probe(base_url: str, prompt: str, max_tokens: int, clients: int
     errors: list = [[] for _ in range(clients)]
 
     def worker(idx: int) -> None:
-        barrier.wait()
-        for _ in range(per_client):
-            sample = chat_stream_once(base_url, prompt, max_tokens)
-            (results[idx] if sample["ok"] else errors[idx]).append(sample)
+        try:
+            barrier.wait(timeout=30.0)
+            for _ in range(per_client):
+                sample = chat_stream_once(base_url, prompt, max_tokens)
+                (results[idx] if sample["ok"] else errors[idx]).append(sample)
+        except Exception as exc:
+            # A probe client that dies is data, not a crash: record the failure
+            # so "every request ever issued is recorded" still holds.
+            errors[idx].append({
+                "ok": False, "error": f"unhandled: {type(exc).__name__}: {exc}",
+                "wall_s": None, "ttft_s": None, "tokens": 0, "tps": None,
+            })
 
     threads = [threading.Thread(target=worker, args=(i,)) for i in range(clients)]
     for t in threads:
@@ -111,15 +119,15 @@ def run_model(
                 records.append(_record(seq, "probe", sample))
                 seq += 1
     finally:
+        # Persist samples BEFORE teardown: protocol §1 says every request ever
+        # issued is recorded, so a teardown failure must never cost us data.
+        samples_path = os.path.join(out_dir, "samples.jsonl")
+        with open(samples_path, "w", encoding="utf-8") as fh:
+            for record in records:
+                fh.write(json.dumps(record, ensure_ascii=False) + "\n")
         rss = poller.stop()
         server.stop()
 
-    samples_path = os.path.join(out_dir, "samples.jsonl")
-    with open(samples_path, "w", encoding="utf-8") as fh:
-        for record in records:
-            fh.write(json.dumps(record, ensure_ascii=False) + "\n")
-
-    warm_ok = [r for r in records if r["phase"] == "warm" and r["ok"]]
     summary = {
         "model_file": os.path.basename(model_path),
         "model_sha256": model_sha,

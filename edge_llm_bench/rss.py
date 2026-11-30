@@ -1,4 +1,4 @@
-"""Resident-memory sampling for bench-protocol v1.
+"""Resident-memory sampling for bench-protocol.
 
 Canon: process working set. Windows reports WorkingSetSize and its lifetime
 peak via GetProcessMemoryInfo; Linux reports VmRSS and VmHWM from
@@ -6,11 +6,12 @@ peak via GetProcessMemoryInfo; Linux reports VmRSS and VmHWM from
 both the last sample and the OS-reported peak, so a short spike between polls
 cannot be silently missed.
 """
+import platform
 import threading
 import time
 from typing import Optional
 
-_IS_WINDOWS = __import__("platform").system() == "Windows"
+_IS_WINDOWS = platform.system() == "Windows"
 
 if _IS_WINDOWS:
     import ctypes
@@ -66,7 +67,8 @@ if _IS_WINDOWS:
 
         ms = _MS()
         ms.dwLength = ctypes.sizeof(_MS)
-        _KERNEL32.GlobalMemoryStatusEx(ctypes.byref(ms))
+        if not _KERNEL32.GlobalMemoryStatusEx(ctypes.byref(ms)):
+            return 0
         return int(ms.ullTotalPhys)
 
 else:

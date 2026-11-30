@@ -1,4 +1,4 @@
-"""One streamed chat request, timed by wall clock only (protocol v1)."""
+"""One streamed chat request, timed by wall clock only (protocol v2)."""
 import json
 import time
 import urllib.error
@@ -45,7 +45,7 @@ def chat_stream_once(base_url: str, prompt: str, max_tokens: int, timeout_s: flo
                     tokens += 1
                 elif event == "done":
                     break
-    except (urllib.error.URLError, OSError, TimeoutError) as exc:
+    except (urllib.error.URLError, OSError, TimeoutError, RequestFailure) as exc:
         wall = time.perf_counter() - start
         return {"ok": False, "error": f"{type(exc).__name__}: {exc}", "wall_s": wall,
                 "ttft_s": ttft, "tokens": tokens, "tps": None}
