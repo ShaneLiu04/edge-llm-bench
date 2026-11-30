@@ -1,3 +1,5 @@
+<p><img src="assets/cover.png" alt="gguf-verify — pin and verify GGUF model files; catch silent corruption before it catches you"></p>
+
 # gguf-verify
 
 Pin and verify GGUF model files — **catch silent corruption before it
@@ -111,6 +113,10 @@ ruff check . && mypy && pytest -q
 
 (`pytest`/`ruff`/`mypy` are dev-only tools — the runtime package stays
 zero-dependency.)
+
+The cover art is generated, not hand-drawn: `python scripts/make_cover.py`
+(Pillow, dev-only) renders `assets/cover.png` + `assets/cover.svg` from a
+single draw list.
 
 41 checks: RFC 8032 vectors (derive/sign/verify plus tamper rejection) and
 the record tamper matrix — altered content, truncation, renaming, record

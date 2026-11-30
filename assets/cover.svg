@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" font-family="Consolas, 'Cascadia Mono', Menlo, monospace">
+<rect width="1280" height="640" fill="#0d1117"/>
+<text x="80" y="128" font-size="56" fill="#e6edf3" font-weight="bold" xml:space="preserve" textLength="338.8">gguf-verify</text>
+<rect x="432.80000000000007" y="90" width="14" height="46" fill="#3fb950"/>
+<text x="80" y="170" font-size="25" fill="#8b949e" xml:space="preserve" textLength="632.5">catch silent corruption before it catches you.</text>
+<rect x="80" y="214" width="1120" height="130" rx="14" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text x="112" y="252" font-size="19" fill="#3fb950" xml:space="preserve">$</text>
+<text x="132.9" y="252" font-size="19" fill="#8b949e" xml:space="preserve" textLength="700.2">gguf-verify verify --file model.gguf --manifest model.gguf.pin.json</text>
+<text x="112" y="292" font-size="21" fill="#3fb950" xml:space="preserve" textLength="566.0">[ ok ] sha256 matches record: 4090835042df8452...</text>
+<text x="112" y="322" font-size="17" fill="#6e7681" xml:space="preserve" textLength="159.0">exit 0 - verified</text>
+<rect x="80" y="364" width="1120" height="170" rx="14" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text x="112" y="402" font-size="19" fill="#3fb950" xml:space="preserve">$</text>
+<text x="132.9" y="402" font-size="19" fill="#8b949e" xml:space="preserve" textLength="700.2">gguf-verify verify --file model.gguf --manifest model.gguf.pin.json</text>
+<text x="112" y="442" font-size="21" fill="#f85149" xml:space="preserve" textLength="831.6">[FAIL] sha256 mismatch: record says 4090835042df..., file is 7f7687c0...</text>
+<text x="112" y="472" font-size="17" fill="#6e7681" xml:space="preserve" textLength="589.1">one flipped byte at offset 70000000 - silent corruption, caught</text>
+<text x="112" y="500" font-size="17" fill="#6e7681" xml:space="preserve" textLength="261.8">exit 1 - verification failed</text>
+<rect x="80" y="556" width="200.3" height="36" rx="18" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text x="96" y="580.12" font-size="17" fill="#58a6ff" xml:space="preserve" textLength="168.3">Ed25519 - RFC 8032</text>
+<rect x="296.3" y="556" width="125.50000000000001" height="36" rx="18" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text x="312.3" y="580.12" font-size="17" fill="#3fb950" xml:space="preserve" textLength="93.5">pin / TOFU</text>
+<rect x="437.8" y="556" width="265.75" height="36" rx="18" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text x="453.8" y="580.12" font-size="17" fill="#e6edf3" xml:space="preserve" textLength="233.8">5/5 official test vectors</text>
+<rect x="719.55" y="556" width="228.35000000000002" height="36" rx="18" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text x="735.55" y="580.12" font-size="17" fill="#d29922" xml:space="preserve" textLength="196.4">zero third-party deps</text>
+<text x="80" y="610" font-size="16" fill="#6e7681" xml:space="preserve" textLength="686.4">pure Python - stdlib SHA-256/512 - streaming 1 MiB chunks - GGUF magic checked</text>
+<text x="1173.6" y="610" font-size="16" fill="#6e7681" xml:space="preserve" textLength="26.4">MIT</text>
+</svg>
