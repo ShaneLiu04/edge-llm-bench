@@ -35,20 +35,33 @@ python -m edge_llm_bench \
   --engine /path/to/llama-server \
   --model /path/to/model.gguf \
   --concurrency-probe \
-  --out results
-cat results/REPORT.md
+  --out results/run-01
+cat results/run-01/REPORT.md
 ```
 
 Each model gets a fresh engine process: cold start, warmup, then 100 recorded
 warm requests, serially. `--smoke` runs a fast sanity pass (3 samples) —
 that is what CI uses.
 
+**Run it at least three times before believing any cross-model delta.**
+The run-to-run spread of one machine is the noise floor beneath every
+comparison (measured here: P50 spreads 2–27%, tail spreads up to 76%).
+Compare runs with:
+
+```bash
+python -m edge_llm_bench --compare results/run-01 results/run-02 results/run-03
+cat results/COMPARE.md
+```
+
 ## What the first data drop found (single machine, protocol v2)
 
-Intel Xeon Gold 6234 (16 threads), Windows, llama.cpp `b80ec40`, 100 warm
-samples per row, zero failures. The table below is copied from
-[`results/REPORT.md`](results/REPORT.md) — the tool output is the source of
-truth; if this page and the report disagree, the report wins.
+Intel Xeon Gold 6234 (16 threads), Windows, llama.cpp `b80ec40`, **three
+full runs** × 3 models × 100 warm samples, zero failures. The table below
+is one run (run-01) copied from
+[`results/run-01/REPORT.md`](results/run-01/REPORT.md); the noise floors
+and cross-model verdicts come from
+[`results/COMPARE.md`](results/COMPARE.md) — the tool output is the source
+of truth; if this page and those reports disagree, the reports win.
 
 | model | ttft P50/P95 | tps P50 | wall P50/P95/P99 | peak RSS |
 |---|---|---|---|---|
@@ -58,22 +71,29 @@ truth; if this page and the report disagree, the report wins.
 
 Findings worth the repo's existence:
 
-1. **q8_0 is slower than q4_k_m at every quantile here, and costs ~11% more
-   memory.** At n=100 the P99s are real quantiles, and the gap *widens*
-   into the tail: P50 +7%, P95 +12%, P99 +24% for q8_0, on top of
-   961 vs 864 MiB resident in every run to date. On this class of CPU the
-   bigger quant is consistent cost with no measured payoff — a
-   decision-relevant, non-obvious trade for edge deployments.
+1. **The only q4_k_m vs q8_0 difference that survives replication is
+   memory: q8_0 costs +11.2% peak RSS** (961 vs 864 MiB, noise floor 0.1%,
+   consistent in every run to date). Every latency delta between the two
+   quantizations — P50 +5.8%, P95 +7.8%, P99 +7.0%, ttft +2.6% — falls
+   **within** the run-to-run noise floor. An earlier revision of this
+   section claimed q8_0 was "slower at every quantile (P99 +24%)" from a
+   single run; that delta did not replicate (run-01's q8 P99 was the
+   outlier of three runs). The honest statement is stronger than the
+   inflated one: on this class of CPU the bigger quant is **measurable,
+   replicated cost with unresolvable payoff** — and the point estimate of
+   the payoff is negative.
 2. **Two concurrent clients slow every request by ~1.5–1.6x with no
    throughput gain** — the engine schedules inference nearly serially, so
    admission control, not parallelism, is the right multi-tenant shape on
    CPU.
-3. **Single-machine benchmarks drift more than people admit.** Same-day
-   full runs on this machine differ by up to ~20% in wall P50 with no
-   protocol change. The protocol does not yet record background system
-   load (see Known limitations) — treat any cross-model delta smaller than
-   observed run-to-run spread as noise, and distrust anyone's single-run
-   benchmark that doesn't publish its samples.
+3. **Single-run benchmarks cannot answer the questions people ask them.**
+   Across three same-day runs with no protocol change: P50 spreads of
+   2.3–26.5%, and tail spreads up to 76% (one run caught a background-load
+   episode that pushed q4_k_m's P95 from ~850 ms to 1418 ms — recorded,
+   not discarded; see run-02's samples). This is why `--compare` and the
+   noise-floor verdicts exist, and why the protocol does not yet record
+   background load (a known limitation). Distrust anyone's single-run
+   benchmark that doesn't publish its samples — including your own.
 
 These numbers describe the machine listed above. Re-run the protocol on
 yours before citing a number for it.

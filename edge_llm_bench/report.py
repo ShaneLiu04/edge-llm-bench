@@ -71,22 +71,37 @@ def render_report(summaries: List[dict], single_machine: bool = True) -> str:
             )
         )
     if summaries:
-        wall_stats = summaries[0]["summary"].get("wall")
-        if wall_stats:
-            from .stats import rank_position
-            n = wall_stats["n"]
+        from .stats import rank_position
+        flagged = any(
+            block.get(flag)
+            for s in summaries
+            for block in (s["summary"].get("ttft"), s["summary"].get("wall"))
+            if block
+            for flag in ("p95_is_max", "p99_is_max")
+        )
+        by_n: dict = {}
+        for s in summaries:
+            wall_stats = s["summary"].get("wall")
+            if wall_stats:
+                by_n.setdefault(wall_stats["n"], []).append(s["model_file"])
+        if by_n:
             lines.append("")
-            lines.append(
-                f"Nearest-rank statistics on n={n} warm samples: P50 = ordered sample"
-                f" #{rank_position(50, n)}, P95 = #{rank_position(95, n)},"
-                f" P99 = #{rank_position(99, n)} of {n}."
-            )
-            lines.append("")
-            lines.append(
-                "\\* at this sample size the nearest-rank index lands on the maximum —"
-                " the value IS the maximum, not a tail quantile. A labeled P99 needs"
-                " n≥100, a labeled P95 needs n≥20 (protocol v2)."
-            )
+            for n, models in sorted(by_n.items()):
+                listed = ", ".join(f"`{m}`" for m in models)
+                lines.append(
+                    f"Nearest-rank statistics on n={n} warm samples ({listed}):"
+                    f" P50 = ordered sample #{rank_position(50, n)},"
+                    f" P95 = #{rank_position(95, n)},"
+                    f" P99 = #{rank_position(99, n)} of {n}."
+                )
+            if flagged:
+                lines.append("")
+                lines.append(
+                    "\\* at this sample size the nearest-rank index lands on the"
+                    " maximum — the value IS the maximum, not a tail quantile."
+                    " A labeled P99 needs n≥100, a labeled P95 needs n≥20"
+                    " (protocol v2)."
+                )
     lines.append("")
     lines.append("Cold-start first inference (wall, excluded from warm statistics):")
     lines.append("")

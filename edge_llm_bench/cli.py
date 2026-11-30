@@ -3,6 +3,7 @@ import argparse
 import os
 import sys
 
+from .compare import compare_runs
 from .prompts import PROMPT_V1
 from .report import render_report
 from .runner import run_model
@@ -13,9 +14,14 @@ def main(argv=None) -> int:
         prog="edge-llm-bench",
         description="Reproducible, honest benchmarks for small LLMs - every number carries its provenance.",
     )
-    parser.add_argument("--engine", required=True, help="path to llama-server binary")
-    parser.add_argument("--model", required=True, action="append",
+    parser.add_argument("--engine", help="path to llama-server binary")
+    parser.add_argument("--model", action="append",
                         help="path to a .gguf model file (repeatable)")
+    parser.add_argument("--compare", nargs="+", metavar="RUN_ROOT",
+                        help="compare N existing run roots instead of benchmarking:"
+                             " prints per-run values, run-to-run spread (the noise"
+                             " floor), and cross-model deltas vs that floor;"
+                             " writes COMPARE.md into the first root")
     parser.add_argument("--out", default="results", help="output root directory")
     parser.add_argument("--n", type=int, default=100,
                         help="warm samples per model (protocol v2 default 100: a labeled P99 needs n>=100)")
@@ -28,6 +34,18 @@ def main(argv=None) -> int:
     parser.add_argument("--probe-clients", type=int, default=2)
     parser.add_argument("--probe-per-client", type=int, default=8)
     args = parser.parse_args(argv)
+
+    if args.compare:
+        report = compare_runs(args.compare)
+        first = os.path.normpath(args.compare[0])
+        out_path = os.path.join(os.path.dirname(first), "COMPARE.md")
+        with open(out_path, "w", encoding="utf-8") as fh:
+            fh.write(report)
+        print(f"[bench] comparison written: {out_path}", flush=True)
+        return 0
+
+    if not args.engine or not args.model:
+        parser.error("--engine and --model are required unless --compare is used")
 
     n_warm, n_warmup, max_tokens = args.n, args.warmup, args.max_tokens
     if args.smoke:
