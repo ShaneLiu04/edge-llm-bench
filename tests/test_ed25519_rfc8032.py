@@ -11,7 +11,7 @@ FIXTURE = os.path.join(HERE, "rfc8032_ed25519.json")
 
 
 def _vectors():
-    with open(FIXTURE, "r", encoding="utf-8") as fh:
+    with open(FIXTURE, encoding="utf-8") as fh:
         fixture = json.load(fh)
     assert fixture["source_sha256"], "fixture must record its source"
     return fixture["vectors"]

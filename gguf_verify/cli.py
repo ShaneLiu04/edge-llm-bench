@@ -15,7 +15,7 @@ EXIT_ERROR = 2
 
 
 def _load_key(path):
-    with open(path, "r", encoding="utf-8") as fh:
+    with open(path, encoding="utf-8") as fh:
         key = json.load(fh)
     seed = bytes.fromhex(key["seed"])
     if len(seed) != 32:
@@ -92,7 +92,7 @@ def cmd_sign(args):
 
 def cmd_verify(args):
     try:
-        with open(args.manifest, "r", encoding="utf-8") as fh:
+        with open(args.manifest, encoding="utf-8") as fh:
             manifest = json.load(fh)
     except (OSError, json.JSONDecodeError) as exc:
         print(f"error: cannot load manifest: {exc}", file=sys.stderr)

@@ -28,7 +28,9 @@ BODY_FIELDS = ("file", "recorded_at_utc", "sha256", "size", "tool")
 
 def canonical_body_bytes(manifest):
     body = {field: manifest[field] for field in sorted(BODY_FIELDS)}
-    return json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    return json.dumps(
+        body, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    ).encode("utf-8")
 
 
 def build_pin(file_path):
@@ -59,8 +61,8 @@ def _fail(checks, ok, message):
 
 def verify_manifest(file_path, manifest):
     """Verify a file against a pin or signed manifest. Returns (ok, checks, details)."""
-    checks = []
-    details = {}
+    checks: list = []
+    details: dict = {}
 
     def require(condition, ok_message, fail_message):
         return _fail(checks, bool(condition), ok_message if condition else fail_message)
@@ -113,7 +115,8 @@ def verify_manifest(file_path, manifest):
     actual_name = os.path.basename(file_path)
     if not require(actual_name == manifest["file"],
                    f"filename matches record: '{actual_name}'",
-                   f"filename mismatch: record is for '{manifest['file']}', file is '{actual_name}'"):
+                   f"filename mismatch: record is for '{manifest['file']}', "
+                   f"file is '{actual_name}'"):
         return False, checks, details
 
     try:
@@ -132,13 +135,15 @@ def verify_manifest(file_path, manifest):
         return False, checks, details
     if not require(digest == manifest["sha256"],
                    f"sha256 matches record: {digest}",
-                   f"sha256 mismatch: record says {manifest['sha256'][:16]}..., file is {digest[:16]}..."):
+                   f"sha256 mismatch: record says {manifest['sha256'][:16]}..., "
+                   f"file is {digest[:16]}..."):
         return False, checks, details
 
     if not signed:
         require(True,
-                "pin mode: integrity against corruption/drift verified; a pin is "
-                "NOT a trust anchor - anyone who can rewrite this record can re-pin a tampered file",
+                "pin mode: integrity against corruption/drift verified; a pin is NOT "
+                "a trust anchor - anyone who can rewrite this record can re-pin a "
+                "tampered file",
                 "")
         return True, checks, details
 

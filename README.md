@@ -88,7 +88,7 @@ FAILED
 - Pin records protect against corruption and drift by construction; against
   a targeted attacker with write access to the record file they protect
   against nothing, and the tool says so.
-- Zero third-party dependencies. Python ≥ 3.9.
+- Zero third-party dependencies. Python ≥ 3.10.
 
 ## Using with edge-llm-bench
 

@@ -1,11 +1,10 @@
 """Sign/verify roundtrip and the tamper matrix: every lie must be caught."""
-import json
 import os
 
 import pytest
 
 from gguf_verify.ed25519 import public_key
-from gguf_verify.hashing import sha256_file
+from gguf_verify.hashing import NotAGgufFile, sha256_file
 from gguf_verify.manifest import build_manifest, build_pin, verify_manifest
 
 SEED = bytes(range(32))
@@ -55,7 +54,7 @@ def test_tampered_content_detected(model_file):
 def test_truncated_file_detected(model_file):
     manifest = build_manifest(SEED, model_file)
     with open(model_file, "r+b") as fh:
-        fh.truncate(len(open(model_file, "rb").read()) - 10)
+        fh.truncate(os.path.getsize(model_file) - 10)
     ok, checks, _ = verify_manifest(model_file, manifest)
     assert not ok
     assert any("size mismatch" in c["message"] for c in checks)
@@ -106,7 +105,7 @@ def test_missing_field_detected(model_file):
 def test_non_gguf_rejected(tmp_path):
     path = tmp_path / "fake.gguf"
     path.write_bytes(b"JUNK" + os.urandom(128))
-    with pytest.raises(Exception):
+    with pytest.raises(NotAGgufFile):
         build_manifest(SEED, str(path))
 
 
