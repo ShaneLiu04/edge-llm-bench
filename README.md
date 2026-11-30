@@ -39,9 +39,13 @@ gguf-verify sign --key my-key.json --file model.gguf
 gguf-verify verify --file model.gguf --manifest model.gguf.mf.json
 ```
 
+The key file is written with owner-only permissions (`0600` on POSIX) and
+carries a do-not-commit warning inside — it is private key material.
+
 ## What verify actually checks
 
-In order, each with an honest `ok`/`FAIL` line: record shape, record type
+In order, each with an honest `ok`/`FAIL` line: record shape and field
+types (a malformed record FAILs cleanly instead of crashing), record type
 (pin vs signed), GGUF magic, filename, exact size, streaming SHA-256 of the
 full content, and for signed records the Ed25519 signature over the
 canonical record body. Exit codes are machine-usable: `0` verified, `1`
@@ -101,14 +105,17 @@ identity.
 ## Development
 
 ```bash
-pip install -e . pytest
-pytest -q
+pip install -e . pytest ruff mypy
+ruff check . && mypy && pytest -q
 ```
 
-39 checks: RFC 8032 vectors (derive/sign/verify plus tamper rejection) and
+(`pytest`/`ruff`/`mypy` are dev-only tools — the runtime package stays
+zero-dependency.)
+
+41 checks: RFC 8032 vectors (derive/sign/verify plus tamper rejection) and
 the record tamper matrix — altered content, truncation, renaming, record
-body edits, signature edits, wrong keys, missing fields, and pin-mode
-roundtrips must all behave exactly as claimed.
+body edits, signature edits, wrong keys, missing fields, malformed field
+types, and pin-mode roundtrips must all behave exactly as claimed.
 
 ## License
 
