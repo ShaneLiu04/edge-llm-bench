@@ -22,11 +22,42 @@ def sha256_file(path: str, chunk_bytes: int = 1 << 20) -> tuple:
     return (digest.hexdigest(), size)
 
 
+def _cpu_name_marketing() -> str:
+    """The human-citable CPU name, not the raw family/model stepping string."""
+    if platform.system() == "Windows":
+        try:
+            import winreg
+
+            key = winreg.OpenKey(
+                winreg.HKEY_LOCAL_MACHINE,
+                r"HARDWARE\DESCRIPTION\System\CentralProcessor\0",
+            )
+            try:
+                name, _ = winreg.QueryValueEx(key, "ProcessorNameString")
+            finally:
+                winreg.CloseKey(key)
+            if name:
+                return str(name).strip()
+        except OSError:
+            pass
+    else:
+        try:
+            with open("/proc/cpuinfo", "r", encoding="utf-8") as fh:
+                for line in fh:
+                    if line.startswith("model name"):
+                        return line.split(":", 1)[1].strip()
+        except OSError:
+            pass
+    return ""
+
+
 def env_fingerprint() -> dict:
+    raw = platform.processor() or ""
     return {
         "os": platform.platform(),
         "machine": platform.machine(),
-        "cpu": platform.processor() or "unknown",
+        "cpu": raw or "unknown",
+        "cpu_name": _cpu_name_marketing() or raw or "unknown",
         "cores_logical": os.cpu_count(),
         "system_total_bytes": system_total_bytes(),
         "python": sys.version.replace("\n", " "),

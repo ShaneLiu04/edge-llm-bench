@@ -1,0 +1,86 @@
+{
+  "model_file": "smollm2-135m-instruct-q8_0.gguf",
+  "model_sha256": "4090835042df84521a580391915d5cfed516b911e203a1580f1d69aa7a4b9bf8",
+  "model_bytes": 144811968,
+  "engine_file": "llama-server.exe",
+  "engine_sha256": "db69952fae5b3f9ca04aaf370913643f0b5a8828a623c7326e2ca653757eda16",
+  "engine_bytes": 14330368,
+  "launch_cmd": [
+    "D:\\emb\\.tools\\llamacpp-build3\\bin\\llama-server.exe",
+    "-m",
+    "D:\\emb\\.tools\\models\\smollm2-135m-instruct-q8_0.gguf",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "65422"
+  ],
+  "prompt": "Explain in one short paragraph why the sky is blue.",
+  "max_tokens": 64,
+  "temperature": 0,
+  "n_warm_requested": 30,
+  "n_warmup": 2,
+  "protocol_version": "v1",
+  "prompt_set_version": "v1",
+  "env": {
+    "os": "Windows-10-10.0.26200-SP0",
+    "machine": "AMD64",
+    "cpu": "Intel64 Family 6 Model 85 Stepping 7, GenuineIntel",
+    "cores_logical": 16,
+    "system_total_bytes": 137006432256,
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "tool_version": "0.1.0",
+    "protocol_version": "v1",
+    "prompt_set_version": "v1",
+    "recorded_at_utc": "2026-11-30T08:33:31.070012+00:00"
+  },
+  "rss": {
+    "canon": "working_set",
+    "last_bytes": 381083648,
+    "os_peak_bytes": 383918080,
+    "poll_samples": 245,
+    "poll_interval_s": 0.05
+  },
+  "summary": {
+    "warm_requested": 30,
+    "warm_ok": 30,
+    "warm_failed": 0,
+    "failures": [],
+    "wall": {
+      "metric": "wall_s",
+      "n": 30,
+      "p50": 0.3211266999132931,
+      "p99": 0.3769159000366926,
+      "min": 0.30630669998936355,
+      "max": 0.3769159000366926
+    },
+    "ttft": {
+      "metric": "ttft_s",
+      "n": 30,
+      "p50": 0.007156899897381663,
+      "p99": 0.009617900010198355,
+      "min": 0.00596230011433363,
+      "max": 0.009617900010198355
+    },
+    "tps": {
+      "metric": "tps",
+      "n": 30,
+      "p50": 200.4676942793182,
+      "p99": 209.9447844760037,
+      "min": 170.3578893955367,
+      "max": 209.9447844760037
+    },
+    "tps_undefined": 0,
+    "cold": {
+      "wall_s": 0.41174670006148517
+    }
+  },
+  "concurrency_probe": {
+    "clients": 2,
+    "per_client": 8,
+    "ok": 16,
+    "failed": 0,
+    "wall_p50": 0.5557446000166237,
+    "wall_p99": 0.6047300999052823,
+    "errors": []
+  }
+}

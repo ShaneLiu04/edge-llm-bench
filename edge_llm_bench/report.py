@@ -31,7 +31,8 @@ def render_report(summaries: List[dict], single_machine: bool = True) -> str:
     lines.append(f"- engine: `{summaries[0]['engine_file']}`"
                  f" (sha256 `{summaries[0]['engine_sha256'][:12]}`)"
                  if summaries else "- engine: n/a")
-    lines.append(f"- machine: {env.get('cpu', 'n/a')}, {env.get('cores_logical', '?')} logical cores,"
+    cpu = env.get("cpu_name") or env.get("cpu") or "n/a"
+    lines.append(f"- machine: {cpu}, {env.get('cores_logical', '?')} logical cores,"
                  f" {_mbi(env.get('system_total_bytes'))} MiB RAM, {env.get('os', 'n/a')}")
     lines.append(f"- prompt: \"{summaries[0]['prompt']}\""
                  f"  | max_tokens={summaries[0]['max_tokens']}  | temperature=0"

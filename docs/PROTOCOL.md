@@ -141,3 +141,16 @@ summaries. The table is a view; `samples.jsonl` is the truth.
 4. A results table without at least the possibility of bad news in it
    (failures column, undefined-tps counter, cold-start section) is not a
    protocol v1 table.
+
+## 14. Known limitations of v1
+
+Stated here so nobody has to discover them the hard way:
+
+1. **Background system load is not recorded.** Three same-day full runs on
+   the development machine produced wall P50 spreads of up to ~20% with no
+   protocol change. Cross-model differences smaller than observed run-to-run
+   spread are noise. (Load accounting is a v2 candidate.)
+2. Single fixed prompt, single engine, greedy decoding — v1 measures the
+   serving stack, not application workloads.
+3. RSS is the engine process only; the client and OS page cache are out of
+   scope.

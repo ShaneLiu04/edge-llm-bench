@@ -40,29 +40,59 @@ Each model gets a fresh engine process: cold start, warmup, then 30 recorded
 warm requests, serially. `--smoke` runs a fast sanity pass (3 samples) —
 that is what CI uses.
 
-## What the first run found (single machine, protocol v1)
+## What the first data drop found (single machine, protocol v1)
 
-Intel Xeon W-1250 (16 threads), Windows, llama.cpp `b80ec40`, 30 warm samples
-per row, zero failures. Full provenance: [`results/REPORT.md`](results/REPORT.md).
+Intel Xeon Gold 6234 (16 threads), Windows, llama.cpp `b80ec40`, 30 warm
+samples per row, zero failures. The table below is copied from
+[`results/REPORT.md`](results/REPORT.md) — the tool output is the source of
+truth; if this page and the report disagree, the report wins.
 
 | model | ttft P50 | tps P50 | wall P50 | peak RSS |
 |---|---|---|---|---|
-| qwen2.5-0.5b-instruct q4_k_m | 16 ms | 73.8 | 827 ms | 864 MiB |
-| qwen2.5-0.5b-instruct q8_0 | 16 ms | 71.5 | 886 ms | 961 MiB |
-| smollm2-135m-instruct q8_0 | 7 ms | 200.5 | 321 ms | 366 MiB |
+| qwen2.5-0.5b-instruct q4_k_m | 19 ms | 60.0 | 992 ms | 864 MiB |
+| qwen2.5-0.5b-instruct q8_0 | 17 ms | 68.6 | 929 ms | 961 MiB |
+| smollm2-135m-instruct q8_0 | 7 ms | 205.7 | 313 ms | 366 MiB |
 
-Two findings worth the repo's existence:
+Findings worth the repo's existence:
 
-1. **q8_0 shows no speed benefit over q4_k_m here** (within run-to-run
-   variance across two full runs, ±3%) while needing **~11% more resident
-   memory** — on this class of CPU, the bigger quant is pure cost. A
-   decision-relevant, non-obvious trade for edge deployments.
-2. **Two concurrent clients slow every request by ~1.6x with no throughput
-   gain** — the engine schedules inference nearly serially, so admission
-   control, not parallelism, is the right multi-tenant shape on CPU.
+1. **q8_0 shows no reliable speed benefit over q4_k_m here.** Across three
+   same-day full runs, wall P50 for q4_k_m spread 816–992 ms while q8_0 sat
+   inside the same noise band — but q8_0 needed **~11% more resident memory
+   in every single run** (961 vs 864 MiB). On this class of CPU the bigger
+   quant is consistent cost with unproven payoff. A decision-relevant,
+   non-obvious trade for edge deployments.
+2. **Two concurrent clients slow every request by ~1.3–1.7x with no
+   throughput gain** — the engine schedules inference nearly serially, so
+   admission control, not parallelism, is the right multi-tenant shape on
+   CPU.
+3. **Single-machine benchmarks drift more than people admit.** The three
+   same-day runs above differ by up to ~20% in wall P50 with no protocol
+   change. Protocol v1 does not yet record background system load (see
+   Known limitations) — treat any cross-model delta smaller than observed
+   run-to-run spread as noise, and distrust anyone's single-run benchmark
+   that doesn't publish its samples.
 
-These describe the machine listed above. Re-run the protocol on yours before
-citing a number for it.
+These numbers describe the machine listed above. Re-run the protocol on
+yours before citing a number for it.
+
+## vs llama-bench
+
+llama.cpp ships its own official benchmark tool, and it is the right tool
+for tuning engine build flags. The differences (verified against the
+llama-bench source at commit `b80ec40`):
+
+| | llama-bench | edge-llm-bench |
+|---|---|---|
+| what is timed | library calls (direct API) | end-to-end HTTP (serving stack included) |
+| statistics | mean + stdev | nearest-rank P50/P99 |
+| memory | not measured | process working-set peak (OS canon) |
+| concurrency | no parallel mode at the audited commit | barrier-aligned 2-client probe |
+| provenance | run configuration | model + engine SHA-256, launch command, env fingerprint |
+| output | csv/json/jsonl/md/sql | markdown report + complete `samples.jsonl` |
+
+Use llama-bench to tune the engine; use edge-llm-bench when you need to
+know what a serving deployment actually delivers — tails, memory, and a
+recipe attached to every number you might want to cite.
 
 ## What this is not
 

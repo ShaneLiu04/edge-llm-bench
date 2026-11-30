@@ -25,7 +25,7 @@ def test_sha256_file_large_content(tmp_path):
 def test_env_fingerprint_required_fields():
     env = env_fingerprint()
     required = [
-        "os", "machine", "cpu", "cores_logical", "system_total_bytes",
+        "os", "machine", "cpu", "cpu_name", "cores_logical", "system_total_bytes",
         "python", "tool_version", "protocol_version", "prompt_set_version",
         "recorded_at_utc",
     ]
@@ -34,3 +34,11 @@ def test_env_fingerprint_required_fields():
     assert env["protocol_version"] == PROTOCOL_VERSION
     assert env["prompt_set_version"] == PROMPT_SET_VERSION
     assert env["system_total_bytes"] > 0
+
+
+def test_cpu_name_is_marketing_string():
+    env = env_fingerprint()
+    assert "Family" not in env["cpu_name"], (
+        "cpu_name must be the human-citable marketing name, not the raw "
+        "family/model/stepping string (sixth-critique finding F0)"
+    )
