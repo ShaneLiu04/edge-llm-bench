@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" font-family="Consolas, 'Cascadia Mono', Menlo, monospace">
+<rect width="1280" height="640" fill="#0d1117"/>
+<text x="80" y="128" font-size="56" fill="#e6edf3" font-weight="bold" xml:space="preserve" textLength="431.2">edge-llm-bench</text>
+<rect x="525.2" y="90" width="14" height="46" fill="#3fb950"/>
+<text x="80" y="170" font-size="25" fill="#8b949e" xml:space="preserve" textLength="495.0">every number carries its provenance.</text>
+<rect x="80" y="214" width="1120" height="270" rx="14" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text x="112" y="252" font-size="18" fill="#6e7681" xml:space="preserve" textLength="237.6">results/run-01/REPORT.md</text>
+<text x="851.2" y="252" font-size="18" fill="#6e7681" xml:space="preserve" textLength="316.8">protocol v2 · n=100 · 0 failures</text>
+<text x="112" y="292" font-size="19" fill="#8b949e" xml:space="preserve" textLength="52.3">model</text>
+<text x="560" y="292" font-size="19" fill="#8b949e" xml:space="preserve" textLength="209.0">wall P50 / P95 / P99</text>
+<text x="1000" y="292" font-size="19" fill="#8b949e" xml:space="preserve" textLength="83.6">peak RSS</text>
+<line x1="112" y1="308" x2="1168" y2="308" stroke="#21262d" stroke-width="1"/>
+<text x="112" y="348" font-size="23" fill="#e6edf3" xml:space="preserve" textLength="354.2">qwen2.5-0.5b-instruct q4_k_m</text>
+<text x="560" y="348" font-size="23" fill="#e6edf3" xml:space="preserve" textLength="227.7">793 / 868 / 887 ms</text>
+<text x="1000" y="348" font-size="23" fill="#e6edf3" xml:space="preserve" textLength="88.5">864 MiB</text>
+<text x="112" y="392" font-size="23" fill="#e6edf3" xml:space="preserve" textLength="328.9">qwen2.5-0.5b-instruct q8_0</text>
+<text x="560" y="392" font-size="23" fill="#e6edf3" xml:space="preserve" textLength="240.3">849 / 968 / 1101 ms</text>
+<text x="1000" y="392" font-size="23" fill="#f85149" xml:space="preserve" textLength="88.5">961 MiB</text>
+<text x="112" y="436" font-size="19" fill="#d29922" xml:space="preserve" textLength="616.6">» all latency deltas WITHIN NOISE - P50 +5.8% vs 6.0% floor</text>
+<text x="112" y="466" font-size="19" fill="#f85149" xml:space="preserve" textLength="658.4">» peak RSS +11.2% (floor 0.1%) - the only delta that replicates</text>
+<rect x="80" y="556" width="172.25000000000003" height="36" rx="18" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text x="96" y="580.12" font-size="17" fill="#58a6ff" xml:space="preserve" textLength="140.3">wall-clock only</text>
+<rect x="268.25" y="556" width="172.25000000000003" height="36" rx="18" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text x="284.25" y="580.12" font-size="17" fill="#3fb950" xml:space="preserve" textLength="140.3">P50 / P95 / P99</text>
+<rect x="456.5" y="556" width="312.50000000000006" height="36" rx="18" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text x="472.5" y="580.12" font-size="17" fill="#e6edf3" xml:space="preserve" textLength="280.5">every request -&gt; samples.jsonl</text>
+<rect x="785.0" y="556" width="321.85" height="36" rx="18" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text x="801.0" y="580.12" font-size="17" fill="#d29922" xml:space="preserve" textLength="289.9">--compare: noise-floor verdicts</text>
+<text x="80" y="610" font-size="16" fill="#6e7681" xml:space="preserve" textLength="712.8">engine sha256 db69952fae5b · Xeon Gold 6234 · llama.cpp b80ec40 · three full runs</text>
+<text x="1173.6" y="610" font-size="16" fill="#6e7681" xml:space="preserve" textLength="26.4">MIT</text>
+</svg>

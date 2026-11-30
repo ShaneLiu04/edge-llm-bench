@@ -1,3 +1,5 @@
+<p><img src="assets/cover.png" alt="edge-llm-bench — reproducible, honest benchmarks for small LLMs; every number carries its provenance"></p>
+
 # edge-llm-bench
 
 Reproducible, honest benchmarks for small LLMs on real hardware — **every
@@ -162,6 +164,10 @@ ruff check . && mypy && pytest -q
 
 (`pytest`/`ruff`/`mypy` are dev-only tools — the runtime package stays
 zero-dependency.)
+
+The cover art is generated, not hand-drawn: `python scripts/make_cover.py`
+(Pillow, dev-only) renders `assets/cover.png` + `assets/cover.svg` from a
+single draw list.
 
 45 tests: the statistics math (nearest-rank, validity flags), noise-floor
 comparison and adjudication, report rendering, SSE parsing, provenance —
