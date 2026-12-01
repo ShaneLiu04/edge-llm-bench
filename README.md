@@ -209,7 +209,34 @@ recipe attached to every number you might want to cite.
 benchmarks. Every result here already carries the model's SHA-256 as
 provenance; pin the same file and the two tools cross-check — the hash in
 the bench report must equal the hash in the verification record, binding
-published numbers to a verified model identity.
+published numbers to a verified model identity. Every model behind this
+project's published numbers additionally carries an Ed25519 signed
+manifest in `manifests/` (public key and recipe in `manifests/README.md`):
+integrity *and* publisher identity, not just a hash.
+
+## Submitting results, adjudicating results
+
+The long-term artifact is a device × model × quant matrix nobody has.
+Your machine is a datapoint no maintainer can produce:
+
+```bash
+python -m edge_llm_bench --engine ... --model ... --out results/run-yourmachine-01
+python -m edge_llm_bench --export-submission results/run-yourmachine-01
+```
+
+File `submission.json` plus the raw `samples.jsonl` as a PR
+(`docs/SUBMISSION.md` is the field reference). Maintainers — or you,
+before filing — adjudicate with:
+
+```bash
+python -m edge_llm_bench --verify-submission results/submissions/<name>/submission.json
+```
+
+which re-derives every percentile from the raw samples through the same
+stats code path, checks the samples SHA-256 anchors byte-for-byte, and
+exits 0 verified / 1 failed / 2 cannot adjudicate. Accepted submissions
+render into `results/MATRIX.md` via `--matrix`. One machine's numbers are
+an anecdote; three machines agreeing is a measurement.
 
 ## What this is not
 

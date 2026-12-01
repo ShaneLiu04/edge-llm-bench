@@ -27,13 +27,20 @@ produce.
 
 3. Open a PR adding `submission.json` plus the raw `samples.jsonl` files
    under `results/submissions/<your-machine-date>/`. Keep the run root's
-   directory layout intact.
+   directory layout intact. `docs/SUBMISSION.md` is the full field
+   reference.
 
-Maintainers re-derive every percentile from your samples, check the
-samples SHA-256 against the submission, and merge — or tell you exactly
-which check failed. Submitting from a machine with a pinned gguf-verify
-manifest (`--submission-manifest MODEL=path`) moves you to the front of
-the queue: model corruption is then ruled out before adjudication starts.
+Maintainers adjudicate with `--verify-submission`: every percentile is
+re-derived from your raw samples through the same stats code path, the
+samples SHA-256 anchors are checked byte-for-byte, and the result is a
+machine-usable verdict (exit 0 verified / 1 failed / 2 cannot
+adjudicate) — merge, or tell you exactly which check failed. You can
+run the exact same command yourself before opening the PR; self-reject
+beats review round-trips. Embedding a gguf-verify manifest
+(`--submission-manifest MODEL=path`, signed manifests in `manifests/`)
+moves you to the front of the queue: model corruption is then ruled out
+before adjudication starts. Accepted submissions become columns in the
+device × model matrix (`--matrix`, rendered at `results/MATRIX.md`).
 
 ## Code contributions
 

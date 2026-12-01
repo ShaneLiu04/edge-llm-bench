@@ -9,6 +9,12 @@ falsifiable — each item names what would count as done.
 - [x] GPU arm with VRAM canon and offload evidence (v3)
 - [x] Same-binary CPU control arms for cross-device claims (v3 §15)
 - [x] Self-certifying results submission export (`--export-submission`)
+- [x] Submission intake: maintainer-side adjudication (`--verify-submission`)
+      re-derives every percentile from raw samples and checks the sha256
+      anchors — the CONTRIBUTING promise, made executable
+- [x] Signed model manifests (Ed25519, `manifests/`) for every model behind
+      published numbers — pin was integrity, sign adds publisher identity
+- [x] Device × model matrix view (`--matrix` → `results/MATRIX.md`)
 - [x] Third-machine replication of published conclusions (fresh clone, same
       verdicts: q4-vs-q4-quant wall delta within noise, RSS delta resolves)
 
@@ -20,7 +26,7 @@ numbers. The missing piece is the crowd, not the code.
 - [ ] **Results submissions**: third parties run a benchmark, export
       `submission.json` (schema `edge-llm-bench-submission/1`), and file it
       as a PR with the raw `samples.jsonl` attached. Maintainers adjudicate
-      against the noise floor and merge into `results/submissions/`.
+      with `--verify-submission` and merge into `results/submissions/`.
       Done = at least three distinct physical devices in the matrix.
 - [ ] **Model coverage 1B–3B**: the actual edge sweet spot
       (Llama-3.2-1B, Qwen2.5-1.5B, Phi-3-mini) at q4_k_m/q5_k_m/q8_0.
