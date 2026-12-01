@@ -90,11 +90,12 @@ def test_gguf_verify_manifests_are_embedded(tmp_path):
     _write_run(run, "model-a")
     manifest = tmp_path / "model-a.mf.json"
     manifest.write_text(
-        json.dumps({"records": [{"type": "pin", "sha256": "a" * 64}]}),
+        json.dumps({"file": "model-a.gguf", "sha256": "a" * 64,
+                    "size": 123, "tool": "gguf-verify 0.1.0"}),
         encoding="utf-8",
     )
     submission = build_submission(str(run), manifests={"model-a": str(manifest)})
-    assert submission["gguf_verify"]["model-a"]["records"][0]["sha256"] == "a" * 64
+    assert submission["gguf_verify"]["model-a"]["sha256"] == "a" * 64
 
 
 def test_write_submission_is_sorted_and_stable(tmp_path):

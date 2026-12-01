@@ -54,7 +54,48 @@ def main(argv=None) -> int:
                              " (repeatable, used with --export-submission)")
     parser.add_argument("--submission-out", default=None,
                         help="submission output path (default: RUN_ROOT/submission.json)")
+    parser.add_argument("--verify-submission", metavar="SUBMISSION.json",
+                        help="instead of benchmarking, adjudicate a submission:"
+                             " re-derives every percentile from the raw samples"
+                             " (same stats code path), checks the samples sha256"
+                             " anchors, sample/failure counts and gguf-verify"
+                             " record consistency. Exit 0 verified / 1 failed /"
+                             " 2 cannot adjudicate")
+    parser.add_argument("--samples-root", default=None,
+                        help="where to find <MODEL>/samples.jsonl for"
+                             " --verify-submission (default: next to the"
+                             " submission JSON, under samples/)")
+    parser.add_argument("--model-dir", default=None,
+                        help="optional directory of model .gguf files:"
+                             " intake additionally re-hashes each model file"
+                             " against the submission")
+    parser.add_argument("--matrix", nargs="?", const="results/submissions",
+                        metavar="SUBMISSIONS_DIR",
+                        help="instead of benchmarking, aggregate every"
+                             " submission under DIR (default"
+                             " results/submissions) into a device-x-model"
+                             " wall-P50 matrix; writes results/MATRIX.md")
     args = parser.parse_args(argv)
+
+    if args.matrix:
+        from .matrix import write_matrix
+
+        out = os.path.join(args.out, "MATRIX.md")
+        text = write_matrix(args.matrix, out)
+        sys.stdout.write(text)
+        print(f"[bench] matrix written: {out}", flush=True)
+        return 0
+
+    if args.verify_submission:
+        from .intake import render_report as render_intake_report
+        from .intake import verify_submission, write_verdict_json
+
+        verdict, checks, _ = verify_submission(
+            args.verify_submission, args.samples_root, args.model_dir)
+        sys.stdout.write(render_intake_report(
+            args.verify_submission, checks, verdict))
+        write_verdict_json(args.verify_submission, checks, verdict)
+        return verdict
 
     if args.export_submission:
         from .submission import write_submission
