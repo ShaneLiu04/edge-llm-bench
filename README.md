@@ -205,9 +205,10 @@ recipe attached to every number you might want to cite.
 
 ## Using with gguf-verify
 
-[gguf-verify](../gguf-verify) pins or signs the model files this tool
+This repository ships its own trust layer: the `gguf-verify` package
+(`docs/GGUF-VERIFY.md`) pins or signs the model files this tool
 benchmarks. Every result here already carries the model's SHA-256 as
-provenance; pin the same file and the two tools cross-check — the hash in
+provenance; pin the same file and the two halves cross-check — the hash in
 the bench report must equal the hash in the verification record, binding
 published numbers to a verified model identity. Every model behind this
 project's published numbers additionally carries an Ed25519 signed

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "edge-llm-bench"
-version = "0.3.0"
+version = "0.4.0"
 description = "Reproducible, honest benchmarks for small LLMs on real hardware - every number carries its provenance. Ships gguf-verify: signed model identity for the files behind every number."
 readme = "README.md"
 requires-python = ">=3.10"

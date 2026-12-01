@@ -10,8 +10,9 @@ The project's long-term value is a device × model × quant performance
 matrix that nobody has. Your machine is a datapoint no maintainer can
 produce.
 
-1. Clone the repo, verify your model file (see gguf-verify, pinned manifests
-   recommended), and run a benchmark — REPRODUCE.md has the exact recipe:
+1. Clone the repo, verify your model file (the in-repo `gguf-verify`
+   package, `docs/GGUF-VERIFY.md`; pinned manifests recommended), and run a
+   benchmark — REPRODUCE.md has the exact recipe:
 
    ```
    python -m edge_llm_bench --engine /path/to/llama-server \

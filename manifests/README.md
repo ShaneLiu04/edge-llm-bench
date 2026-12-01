@@ -24,8 +24,9 @@ documented commit.
 
 ## Verifying a model against these manifests
 
-With [gguf-verify](https://github.com/ShaneLiu04/edge-llm-bench) on your
-PATH (or `python -m gguf_verify` from a clone):
+With the in-repo `gguf-verify` package (`docs/GGUF-VERIFY.md`) — either
+on your PATH after `pip install -e .`, or as `python -m gguf_verify`
+from the repo root:
 
 ```bash
 python -m gguf_verify verify \
