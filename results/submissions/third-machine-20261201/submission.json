@@ -1,0 +1,267 @@
+{
+  "env": {
+    "cores_logical": 16,
+    "cpu": "Intel64 Family 6 Model 85 Stepping 7, GenuineIntel",
+    "cpu_name": "Intel(R) Xeon(R) Gold 6234 CPU @ 3.30GHz",
+    "machine": "AMD64",
+    "os": "Windows-10-10.0.26200-SP0",
+    "prompt_set_version": "v1",
+    "protocol_version": "v3",
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "recorded_at_utc": "2026-12-01T01:03:55.305949+00:00",
+    "system_total_bytes": 137006432256,
+    "tool_version": "0.3.0"
+  },
+  "generated_at_utc": "2026-12-01T02:19:49.609770+00:00",
+  "gguf_verify": {
+    "qwen2.5-0.5b-instruct-q4_k_m": {
+      "file": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+      "recorded_at_utc": "2026-12-01T01:02:41.685933+00:00",
+      "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "size": 491400032,
+      "tool": "gguf-verify 0.1.0"
+    },
+    "qwen2.5-0.5b-instruct-q8_0": {
+      "file": "qwen2.5-0.5b-instruct-q8_0.gguf",
+      "recorded_at_utc": "2026-12-01T01:02:43.627512+00:00",
+      "sha256": "ca59ca7f13d0e15a8cfa77bd17e65d24f6844b554a7b6c12e07a5f89ff76844e",
+      "size": 675710816,
+      "tool": "gguf-verify 0.1.0"
+    },
+    "smollm2-135m-instruct-q8_0": {
+      "file": "smollm2-135m-instruct-q8_0.gguf",
+      "recorded_at_utc": "2026-12-01T01:02:44.201758+00:00",
+      "sha256": "4090835042df84521a580391915d5cfed516b911e203a1580f1d69aa7a4b9bf8",
+      "size": 144811968,
+      "tool": "gguf-verify 0.1.0"
+    }
+  },
+  "models": {
+    "qwen2.5-0.5b-instruct-q4_k_m": {
+      "device": {
+        "requested_ngl": null,
+        "type": "cpu"
+      },
+      "engine_file": "llama-server.exe",
+      "engine_fingerprint": {
+        "build": 1,
+        "commit": "b80ec40",
+        "toolchain": "Clang 19.1.7 for Windows AMD64",
+        "version_line": "version: 1.1.0-dev (build 1, commit b80ec40)"
+      },
+      "engine_sha256": "db69952fae5b3f9ca04aaf370913643f0b5a8828a623c7326e2ca653757eda16",
+      "failures": 0,
+      "model_bytes": 491400032,
+      "model_file": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+      "model_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "params": {
+        "max_tokens": 64,
+        "n": 100,
+        "n_warmup": 2,
+        "ngl": null,
+        "prompt_set_version": "v1",
+        "prompt_sha256": "7bc7b5cc583105c5aabce910bb0196546936c56cc1704f5cc577f0ecd360393d",
+        "temperature": 0
+      },
+      "results": {
+        "concurrency_probe": {
+          "clients": 2,
+          "errors": [],
+          "failed": 0,
+          "ok": 16,
+          "per_client": 8,
+          "wall_max": 1.2723678001202643,
+          "wall_p50": 1.2651525000110269
+        },
+        "rss": {
+          "canon": "working_set",
+          "last_bytes": 903983104,
+          "os_peak_bytes": 906469376,
+          "poll_interval_s": 0.05,
+          "poll_samples": 1655
+        },
+        "tps": {
+          "max": 81.13314882935502,
+          "metric": "tps",
+          "min": 45.10910539427966,
+          "n": 100,
+          "p50": 73.09583522361633,
+          "p95": 80.11221052415183,
+          "p99": 80.78282869901867
+        },
+        "ttft": {
+          "max": 0.029373800149187446,
+          "metric": "ttft_s",
+          "min": 0.013651399873197079,
+          "n": 100,
+          "p50": 0.016002799849957228,
+          "p95": 0.024135799845680594,
+          "p99": 0.028784899972379208
+        },
+        "vram": null,
+        "wall": {
+          "max": 1.3537238999269903,
+          "metric": "wall_s",
+          "min": 0.7534954999573529,
+          "n": 100,
+          "p50": 0.8323719999752939,
+          "p95": 1.26312609994784,
+          "p99": 1.3485618000850081
+        }
+      },
+      "samples_sha256": "e8ecbdabb9aa9a13f7e80f59f59e6720bc509e085ecfcfccf4fc88d25e7e8943"
+    },
+    "qwen2.5-0.5b-instruct-q8_0": {
+      "device": {
+        "requested_ngl": null,
+        "type": "cpu"
+      },
+      "engine_file": "llama-server.exe",
+      "engine_fingerprint": {
+        "build": 1,
+        "commit": "b80ec40",
+        "toolchain": "Clang 19.1.7 for Windows AMD64",
+        "version_line": "version: 1.1.0-dev (build 1, commit b80ec40)"
+      },
+      "engine_sha256": "db69952fae5b3f9ca04aaf370913643f0b5a8828a623c7326e2ca653757eda16",
+      "failures": 0,
+      "model_bytes": 675710816,
+      "model_file": "qwen2.5-0.5b-instruct-q8_0.gguf",
+      "model_sha256": "ca59ca7f13d0e15a8cfa77bd17e65d24f6844b554a7b6c12e07a5f89ff76844e",
+      "params": {
+        "max_tokens": 64,
+        "n": 100,
+        "n_warmup": 2,
+        "ngl": null,
+        "prompt_set_version": "v1",
+        "prompt_sha256": "7bc7b5cc583105c5aabce910bb0196546936c56cc1704f5cc577f0ecd360393d",
+        "temperature": 0
+      },
+      "results": {
+        "concurrency_probe": {
+          "clients": 2,
+          "errors": [],
+          "failed": 0,
+          "ok": 16,
+          "per_client": 8,
+          "wall_max": 1.4318581998813897,
+          "wall_p50": 1.3133409000001848
+        },
+        "rss": {
+          "canon": "working_set",
+          "last_bytes": 1006481408,
+          "os_peak_bytes": 1007763456,
+          "poll_interval_s": 0.05,
+          "poll_samples": 1557
+        },
+        "tps": {
+          "max": 81.47156791696929,
+          "metric": "tps",
+          "min": 51.146223398809404,
+          "n": 100,
+          "p50": 77.13816902270445,
+          "p95": 80.51078085263376,
+          "p99": 81.34482886118094
+        },
+        "ttft": {
+          "max": 0.02192319999448955,
+          "metric": "ttft_s",
+          "min": 0.014120599953457713,
+          "n": 100,
+          "p50": 0.015448100166395307,
+          "p95": 0.01782550010830164,
+          "p99": 0.02046979987062514
+        },
+        "vram": null,
+        "wall": {
+          "max": 1.248040899867192,
+          "metric": "wall_s",
+          "min": 0.790397500153631,
+          "n": 100,
+          "p50": 0.8320007000584155,
+          "p95": 0.9539832000155002,
+          "p99": 1.1819841999094933
+        }
+      },
+      "samples_sha256": "75a1dea0edd46aaadcbe58029299e1549d61e9c1072b259bd623de983bd3e94d"
+    },
+    "smollm2-135m-instruct-q8_0": {
+      "device": {
+        "requested_ngl": null,
+        "type": "cpu"
+      },
+      "engine_file": "llama-server.exe",
+      "engine_fingerprint": {
+        "build": 1,
+        "commit": "b80ec40",
+        "toolchain": "Clang 19.1.7 for Windows AMD64",
+        "version_line": "version: 1.1.0-dev (build 1, commit b80ec40)"
+      },
+      "engine_sha256": "db69952fae5b3f9ca04aaf370913643f0b5a8828a623c7326e2ca653757eda16",
+      "failures": 0,
+      "model_bytes": 144811968,
+      "model_file": "smollm2-135m-instruct-q8_0.gguf",
+      "model_sha256": "4090835042df84521a580391915d5cfed516b911e203a1580f1d69aa7a4b9bf8",
+      "params": {
+        "max_tokens": 64,
+        "n": 100,
+        "n_warmup": 2,
+        "ngl": null,
+        "prompt_set_version": "v1",
+        "prompt_sha256": "7bc7b5cc583105c5aabce910bb0196546936c56cc1704f5cc577f0ecd360393d",
+        "temperature": 0
+      },
+      "results": {
+        "concurrency_probe": {
+          "clients": 2,
+          "errors": [],
+          "failed": 0,
+          "ok": 16,
+          "per_client": 8,
+          "wall_max": 0.5483507001772523,
+          "wall_p50": 0.5269760000519454
+        },
+        "rss": {
+          "canon": "working_set",
+          "last_bytes": 381865984,
+          "os_peak_bytes": 384421888,
+          "poll_interval_s": 0.05,
+          "poll_samples": 579
+        },
+        "tps": {
+          "max": 216.53569684224234,
+          "metric": "tps",
+          "min": 169.50926526337514,
+          "n": 100,
+          "p50": 207.12489913219622,
+          "p95": 214.44143970291017,
+          "p99": 216.50600557274225
+        },
+        "ttft": {
+          "max": 0.008916900027543306,
+          "metric": "ttft_s",
+          "min": 0.006063700187951326,
+          "n": 100,
+          "p50": 0.006817099871113896,
+          "p95": 0.00771909998729825,
+          "p99": 0.008169000037014484
+        },
+        "vram": null,
+        "wall": {
+          "max": 0.37837040005251765,
+          "metric": "wall_s",
+          "min": 0.29730689991265535,
+          "n": 100,
+          "p50": 0.3108504998963326,
+          "p95": 0.33373469999060035,
+          "p99": 0.37097300007008016
+        }
+      },
+      "samples_sha256": "0c5f0619dae6285d398c2b18d8b8942f5a701028aaefa04677032f9bc620a7c6"
+    }
+  },
+  "prompt_set_version": "v1",
+  "protocol_version": "v3",
+  "run_root": "run-third-01",
+  "schema": "edge-llm-bench-submission/1"
+}
