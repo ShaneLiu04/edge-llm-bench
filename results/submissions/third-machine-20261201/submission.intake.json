@@ -1,0 +1,143 @@
+{
+  "adjudicated_at_utc": "2026-12-01T03:27:08.798177+00:00",
+  "checks": [
+    {
+      "detail": "",
+      "name": "schema known",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "models present",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "qwen2.5-0.5b-instruct-q4_k_m: samples present",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "qwen2.5-0.5b-instruct-q4_k_m: samples sha256 anchor",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "qwen2.5-0.5b-instruct-q4_k_m: wall percentiles re-derived",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "qwen2.5-0.5b-instruct-q4_k_m: ttft percentiles re-derived",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "qwen2.5-0.5b-instruct-q4_k_m: tps percentiles re-derived",
+      "ok": true
+    },
+    {
+      "detail": "params.n=100, samples say 100",
+      "name": "qwen2.5-0.5b-instruct-q4_k_m: sample count",
+      "ok": true
+    },
+    {
+      "detail": "submission says 0, samples say 0",
+      "name": "qwen2.5-0.5b-instruct-q4_k_m: failure count",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "qwen2.5-0.5b-instruct-q4_k_m: gguf-verify record consistency",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "qwen2.5-0.5b-instruct-q8_0: samples present",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "qwen2.5-0.5b-instruct-q8_0: samples sha256 anchor",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "qwen2.5-0.5b-instruct-q8_0: wall percentiles re-derived",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "qwen2.5-0.5b-instruct-q8_0: ttft percentiles re-derived",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "qwen2.5-0.5b-instruct-q8_0: tps percentiles re-derived",
+      "ok": true
+    },
+    {
+      "detail": "params.n=100, samples say 100",
+      "name": "qwen2.5-0.5b-instruct-q8_0: sample count",
+      "ok": true
+    },
+    {
+      "detail": "submission says 0, samples say 0",
+      "name": "qwen2.5-0.5b-instruct-q8_0: failure count",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "qwen2.5-0.5b-instruct-q8_0: gguf-verify record consistency",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "smollm2-135m-instruct-q8_0: samples present",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "smollm2-135m-instruct-q8_0: samples sha256 anchor",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "smollm2-135m-instruct-q8_0: wall percentiles re-derived",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "smollm2-135m-instruct-q8_0: ttft percentiles re-derived",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "smollm2-135m-instruct-q8_0: tps percentiles re-derived",
+      "ok": true
+    },
+    {
+      "detail": "params.n=100, samples say 100",
+      "name": "smollm2-135m-instruct-q8_0: sample count",
+      "ok": true
+    },
+    {
+      "detail": "submission says 0, samples say 0",
+      "name": "smollm2-135m-instruct-q8_0: failure count",
+      "ok": true
+    },
+    {
+      "detail": "",
+      "name": "smollm2-135m-instruct-q8_0: gguf-verify record consistency",
+      "ok": true
+    },
+    {
+      "detail": "recorded provenance, taken on record \u2014 not re-derivable from samples",
+      "name": "provenance fields (env, device, engine, rss/vram, cold)",
+      "ok": true
+    }
+  ],
+  "schema": "edge-llm-bench-intake/1",
+  "submission_sha256": "2c62450f4a5492b8dc76ccbe7d9b467055514a356ab54ea71fd84b64a1fb8e28",
+  "verdict": "verified"
+}

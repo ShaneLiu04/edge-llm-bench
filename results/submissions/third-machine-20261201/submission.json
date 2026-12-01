@@ -12,26 +12,32 @@
     "system_total_bytes": 137006432256,
     "tool_version": "0.3.0"
   },
-  "generated_at_utc": "2026-12-01T02:19:49.609770+00:00",
+  "generated_at_utc": "2026-12-01T03:27:08.498532+00:00",
   "gguf_verify": {
     "qwen2.5-0.5b-instruct-q4_k_m": {
       "file": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
-      "recorded_at_utc": "2026-12-01T01:02:41.685933+00:00",
+      "pubkey": "1306e4649359435844cfc41e2ddb02676e3cddadb2d55f84de538b410885a4d0",
+      "recorded_at_utc": "2026-12-01T03:25:31.679603+00:00",
       "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+      "sig": "b828aa180d164507ee6ee954b592c5b06a1b94c9747f49f8e35a67ea4cfb04cc839e1c181268c565dde025077d0787cd48dad5bf221718627283654f5e07fb0d",
       "size": 491400032,
       "tool": "gguf-verify 0.1.0"
     },
     "qwen2.5-0.5b-instruct-q8_0": {
       "file": "qwen2.5-0.5b-instruct-q8_0.gguf",
-      "recorded_at_utc": "2026-12-01T01:02:43.627512+00:00",
+      "pubkey": "1306e4649359435844cfc41e2ddb02676e3cddadb2d55f84de538b410885a4d0",
+      "recorded_at_utc": "2026-12-01T03:25:36.395110+00:00",
       "sha256": "ca59ca7f13d0e15a8cfa77bd17e65d24f6844b554a7b6c12e07a5f89ff76844e",
+      "sig": "d852ca465fa004c0a23c11666941fa6cc05acf2ecb35c503509eb5b98a9ce8f115b526a2acc91446d7540a2b1ca1b5474b5733e2f69f53dde063dc2618f4cb0c",
       "size": 675710816,
       "tool": "gguf-verify 0.1.0"
     },
     "smollm2-135m-instruct-q8_0": {
       "file": "smollm2-135m-instruct-q8_0.gguf",
-      "recorded_at_utc": "2026-12-01T01:02:44.201758+00:00",
+      "pubkey": "1306e4649359435844cfc41e2ddb02676e3cddadb2d55f84de538b410885a4d0",
+      "recorded_at_utc": "2026-12-01T03:25:39.615506+00:00",
       "sha256": "4090835042df84521a580391915d5cfed516b911e203a1580f1d69aa7a4b9bf8",
+      "sig": "26e62ad2b29438d76c758c7c183a9bbdd8a07d829357530c7ad884b4a7ee6915e48942f2613f40ba15e365a28dfbda4fc8b368314bc560bfac044a522c62340e",
       "size": 144811968,
       "tool": "gguf-verify 0.1.0"
     }

@@ -1,0 +1,9 @@
+{
+  "file": "qwen2.5-0.5b-instruct-q8_0.gguf",
+  "size": 675710816,
+  "sha256": "ca59ca7f13d0e15a8cfa77bd17e65d24f6844b554a7b6c12e07a5f89ff76844e",
+  "tool": "gguf-verify 0.1.0",
+  "recorded_at_utc": "2026-12-01T03:25:36.395110+00:00",
+  "pubkey": "1306e4649359435844cfc41e2ddb02676e3cddadb2d55f84de538b410885a4d0",
+  "sig": "d852ca465fa004c0a23c11666941fa6cc05acf2ecb35c503509eb5b98a9ce8f115b526a2acc91446d7540a2b1ca1b5474b5733e2f69f53dde063dc2618f4cb0c"
+}
