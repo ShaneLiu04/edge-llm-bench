@@ -13,6 +13,9 @@ surfaces as garbage output or a crash far from the cause.
 
 Two record types, one body schema, one `verify` command:
 
+Installed via `pip` the command is `gguf-verify`; without installing, the
+same CLI runs as `python -m gguf_verify` (run it from the repo root).
+
 ## 1. Pin (trust on first use) — for your own model hoard
 
 The 90% case. Record the hash when you first download a file; verify on
