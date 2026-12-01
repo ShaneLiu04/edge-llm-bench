@@ -1,3 +1,5 @@
+# Copyright (c) 2026 edge-llm-bench contributors.
+# SPDX-License-Identifier: MIT
 """Server-sent-events stream parser for OpenAI-style chat completions.
 
 Token definition (unchanged since protocol v1): one token = one SSE ``data:``

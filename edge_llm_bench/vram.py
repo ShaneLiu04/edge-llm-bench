@@ -1,3 +1,5 @@
+# Copyright (c) 2026 edge-llm-bench contributors.
+# SPDX-License-Identifier: MIT
 """VRAM canon for bench-protocol v3.
 
 Canon: device-level used-memory as reported by nvidia-smi, sampled by a
@@ -13,6 +15,7 @@ The sampler is injectable so unit tests never need a GPU.
 import platform
 import subprocess
 import threading
+from collections.abc import Callable
 
 _CANON = "nvidia-smi memory.used"
 _INTERVAL_S = 0.25
@@ -104,8 +107,9 @@ class VramPoller:
     weights, which is what makes the delta attributable.
     """
 
-    def __init__(self, baseline_mib: int | None, interval_s: float = _INTERVAL_S,
-                 query=None):
+    def __init__(self, baseline_mib: int | None,
+                 interval_s: float = _INTERVAL_S,
+                 query: Callable[[], int | None] | None = None) -> None:
         self._baseline = baseline_mib
         self._interval = interval_s
         self._query = query if query is not None else query_used_mib

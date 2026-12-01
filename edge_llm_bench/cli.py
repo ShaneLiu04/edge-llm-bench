@@ -1,3 +1,5 @@
+# Copyright (c) 2026 edge-llm-bench contributors.
+# SPDX-License-Identifier: MIT
 """Command line entry point."""
 import argparse
 import os
@@ -10,7 +12,7 @@ from .report import render_report
 from .runner import run_model
 
 
-def main(argv=None) -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="edge-llm-bench",
         description="Reproducible, honest benchmarks for small LLMs - "
@@ -171,7 +173,7 @@ def main(argv=None) -> int:
     return 0
 
 
-def _ms(seconds):
+def _ms(seconds: float | None) -> str:
     return f"{seconds * 1000:.1f}" if seconds is not None else "n/a"
 
 

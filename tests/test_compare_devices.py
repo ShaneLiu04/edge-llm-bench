@@ -1,3 +1,5 @@
+# Copyright (c) 2026 edge-llm-bench contributors.
+# SPDX-License-Identifier: MIT
 """Cross-device (CPU vs GPU) comparison: arm detection and delta adjudication."""
 import json
 import os

@@ -1,3 +1,5 @@
+# Copyright (c) 2026 edge-llm-bench contributors.
+# SPDX-License-Identifier: MIT
 """Model identity records: pin (TOFU) or signed manifest.
 
 Two record types share one body schema:
@@ -26,14 +28,14 @@ from .hashing import NotAGgufFile, sha256_file, validate_gguf
 BODY_FIELDS = ("file", "recorded_at_utc", "sha256", "size", "tool")
 
 
-def canonical_body_bytes(manifest):
+def canonical_body_bytes(manifest: dict) -> bytes:
     body = {field: manifest[field] for field in sorted(BODY_FIELDS)}
     return json.dumps(
         body, sort_keys=True, separators=(",", ":"), ensure_ascii=False
     ).encode("utf-8")
 
 
-def build_pin(file_path):
+def build_pin(file_path: str) -> dict:
     """Hash the file and return an unsigned pin record (TOFU)."""
     validate_gguf(file_path)
     digest, size = sha256_file(file_path)
@@ -46,7 +48,7 @@ def build_pin(file_path):
     }
 
 
-def build_manifest(key_seed, file_path):
+def build_manifest(key_seed: bytes, file_path: str) -> dict:
     """Hash the file and return a signed manifest."""
     manifest = build_pin(file_path)
     manifest["pubkey"] = public_key(key_seed).hex()
@@ -54,17 +56,17 @@ def build_manifest(key_seed, file_path):
     return manifest
 
 
-def _fail(checks, ok, message):
+def _fail(checks: list, ok: bool, message: str) -> bool:
     checks.append({"ok": ok, "message": message})
     return ok
 
 
-def verify_manifest(file_path, manifest):
+def verify_manifest(file_path: str, manifest: dict) -> tuple[bool, list, dict]:
     """Verify a file against a pin or signed manifest. Returns (ok, checks, details)."""
     checks: list = []
     details: dict = {}
 
-    def require(condition, ok_message, fail_message):
+    def require(condition: object, ok_message: str, fail_message: str) -> bool:
         return _fail(checks, bool(condition), ok_message if condition else fail_message)
 
     if not require(isinstance(manifest, dict),

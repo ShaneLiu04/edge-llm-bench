@@ -1,3 +1,5 @@
+# Copyright (c) 2026 edge-llm-bench contributors.
+# SPDX-License-Identifier: MIT
 """Anchor tests for the runner: the constitution ("every request ever issued
 is recorded") must survive every failure path (F-1 / M-3 / orphan-process
 lock-in)."""

@@ -1,3 +1,5 @@
+# Copyright (c) 2026 edge-llm-bench contributors.
+# SPDX-License-Identifier: MIT
 """llama-server sidecar lifecycle: spawn, readiness, teardown, log capture."""
 import os
 import socket
@@ -88,5 +90,5 @@ class LlamaServer:
         self.start()
         return self
 
-    def __exit__(self, exc_type, exc, tb) -> None:
+    def __exit__(self, exc_type: object, exc: object, tb: object) -> None:
         self.stop()

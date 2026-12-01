@@ -1,3 +1,5 @@
+# Copyright (c) 2026 edge-llm-bench contributors.
+# SPDX-License-Identifier: MIT
 """Every vector from RFC 8032 section 7.1: key derivation, signing, verify."""
 import json
 import os

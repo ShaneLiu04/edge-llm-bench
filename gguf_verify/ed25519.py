@@ -1,3 +1,5 @@
+# Copyright (c) 2026 edge-llm-bench contributors.
+# SPDX-License-Identifier: MIT
 """Pure-Python Ed25519 (RFC 8032), validated against the RFC's official
 test vectors (see tests/rfc8032_ed25519.json and tests/test_ed25519_rfc8032.py).
 
@@ -14,6 +16,9 @@ Security boundary, stated honestly:
 """
 import hashlib
 
+#: A point in extended twisted Edwards coordinates (X, Y, Z, T).
+Point = tuple[int, int, int, int]
+
 P = 2**255 - 19
 L = 2**252 + 27742317777372353535851937790883648493
 _D = (-121665 * pow(121666, P - 2, P)) % P
@@ -23,7 +28,7 @@ B = (_BX, _BY, 1, (_BX * _BY) % P)
 _IDENTITY = (0, 1, 1, 0)
 
 
-def _add(p, q):
+def _add(p: Point, q: Point) -> Point:
     x1, y1, z1, t1 = p
     x2, y2, z2, t2 = q
     a = ((y1 - x1) * (y2 - x2)) % P
@@ -37,7 +42,7 @@ def _add(p, q):
     return ((e * f) % P, (g * h) % P, (f * g) % P, (e * h) % P)
 
 
-def _scalarmult(s, point):
+def _scalarmult(s: int, point: Point) -> Point:
     result = _IDENTITY
     while s > 0:
         if s & 1:
@@ -47,7 +52,7 @@ def _scalarmult(s, point):
     return result
 
 
-def _compress(point):
+def _compress(point: Point) -> bytes:
     x, y, z, _ = point
     zinv = pow(z, P - 2, P)
     x = (x * zinv) % P
@@ -55,7 +60,7 @@ def _compress(point):
     return int(y | ((x & 1) << 255)).to_bytes(32, "little")
 
 
-def _decompress(data):
+def _decompress(data: bytes) -> Point | None:
     if len(data) != 32:
         return None
     value = int.from_bytes(data, "little")
@@ -79,7 +84,7 @@ def _decompress(data):
     return (x, y, 1, (x * y) % P)
 
 
-def _expanded_secret(seed):
+def _expanded_secret(seed: bytes) -> tuple[int, bytes]:
     if len(seed) != 32:
         raise ValueError("seed must be exactly 32 bytes")
     digest = hashlib.sha512(seed).digest()

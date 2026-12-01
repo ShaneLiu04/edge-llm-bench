@@ -1,3 +1,5 @@
+# Copyright (c) 2026 edge-llm-bench contributors.
+# SPDX-License-Identifier: MIT
 """Command line: keygen / sign / verify."""
 import argparse
 import json
@@ -14,7 +16,7 @@ EXIT_FAILED = 1
 EXIT_ERROR = 2
 
 
-def _load_key(path):
+def _load_key(path: str) -> bytes:
     with open(path, encoding="utf-8") as fh:
         key = json.load(fh)
     seed = bytes.fromhex(key["seed"])
@@ -23,7 +25,7 @@ def _load_key(path):
     return seed
 
 
-def _write_json_private(path, payload):
+def _write_json_private(path: str, payload: dict) -> None:
     """Write JSON with owner-only permissions (0600 on POSIX) — for key files."""
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w", encoding="utf-8") as fh:
@@ -31,7 +33,7 @@ def _write_json_private(path, payload):
         fh.write("\n")
 
 
-def cmd_keygen(args):
+def cmd_keygen(args: argparse.Namespace) -> int:
     seed = os.urandom(32)
     payload = {
         "seed": seed.hex(),
@@ -44,7 +46,7 @@ def cmd_keygen(args):
     return EXIT_OK
 
 
-def cmd_pin(args):
+def cmd_pin(args: argparse.Namespace) -> int:
     try:
         record = build_pin(args.file)
     except NotAGgufFile as exc:
@@ -65,7 +67,7 @@ def cmd_pin(args):
     return EXIT_OK
 
 
-def cmd_sign(args):
+def cmd_sign(args: argparse.Namespace) -> int:
     try:
         seed = _load_key(args.key)
     except (OSError, ValueError, KeyError, json.JSONDecodeError) as exc:
@@ -90,7 +92,7 @@ def cmd_sign(args):
     return EXIT_OK
 
 
-def cmd_verify(args):
+def cmd_verify(args: argparse.Namespace) -> int:
     try:
         with open(args.manifest, encoding="utf-8") as fh:
             manifest = json.load(fh)
@@ -108,7 +110,7 @@ def cmd_verify(args):
     return EXIT_FAILED
 
 
-def main(argv=None):
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="gguf-verify",
         description="Sign and verify GGUF model files with Ed25519 manifests (RFC 8032).",

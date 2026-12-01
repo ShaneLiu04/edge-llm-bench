@@ -1,4 +1,6 @@
-﻿"""Maintainer-side submission intake: re-derive, cross-check, adjudicate.
+# Copyright (c) 2026 edge-llm-bench contributors.
+# SPDX-License-Identifier: MIT
+"""Maintainer-side submission intake: re-derive, cross-check, adjudicate.
 
 CONTRIBUTING promises that maintainers "re-derive every percentile from
 your samples" — this module is that promise made executable. It never
@@ -32,7 +34,7 @@ INFORMATIONAL = ("env", "device", "engine_fingerprint", "engine_sha256",
                  "rss", "vram", "cold", "concurrency_probe")
 
 
-def _check(checks, name, ok, detail=""):
+def _check(checks: list, name: str, ok: bool, detail: str = "") -> bool:
     checks.append({"name": name, "ok": bool(ok), "detail": detail})
     return ok
 
@@ -66,7 +68,8 @@ def _rederived_block(stats: dict, name: str) -> dict | None:
 
 
 def _check_model(name: str, entry: dict, samples_path: str,
-                 model_path: str | None, gguf_record, checks) -> None:
+                 model_path: str | None, gguf_record: dict | None,
+                 checks: list) -> None:
     if not os.path.isfile(samples_path):
         _check(checks, f"{name}: samples present", False,
                f"missing {samples_path}")
@@ -87,6 +90,12 @@ def _check_model(name: str, entry: dict, samples_path: str,
     for metric in ("wall", "ttft", "tps"):
         claimed = results.get(metric)
         derived = _rederived_block(stats, metric)
+        # Deliberate exact float equality (an exception to the
+        # no-==-on-floats rule): both sides come from the same
+        # summarize_run code path over the same records, and JSON
+        # round-trips doubles bit-exactly. Adjudication is asking
+        # "same derivation, same bits?" — a tolerance would let a
+        # tampered percentile hide inside it.
         _check(checks, f"{name}: {metric} percentiles re-derived",
                claimed == derived,
                "" if claimed == derived else f"claimed {claimed}, derived {derived}")
@@ -120,7 +129,7 @@ def _check_model(name: str, entry: dict, samples_path: str,
 
 
 def verify_submission(submission_path: str, samples_root: str | None = None,
-                      model_dir: str | None = None):
+                      model_dir: str | None = None) -> tuple[int, list, dict | None]:
     """Adjudicate a submission. Returns (exit_code, checks, submission)."""
     checks: list[dict] = []
     try:

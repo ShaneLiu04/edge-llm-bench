@@ -1,3 +1,5 @@
+# Copyright (c) 2026 edge-llm-bench contributors.
+# SPDX-License-Identifier: MIT
 """Aggregate every results submission into one device-x-model matrix.
 
 The data network's value only compounds if it is *visible*: this renders

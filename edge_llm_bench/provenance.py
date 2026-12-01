@@ -1,3 +1,5 @@
+# Copyright (c) 2026 edge-llm-bench contributors.
+# SPDX-License-Identifier: MIT
 """Provenance: every result row must carry the full recipe of its numbers."""
 import hashlib
 import os

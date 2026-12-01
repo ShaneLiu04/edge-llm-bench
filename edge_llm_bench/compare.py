@@ -1,3 +1,5 @@
+# Copyright (c) 2026 edge-llm-bench contributors.
+# SPDX-License-Identifier: MIT
 """(v3) Cross-run comparison: the run-to-run spread IS the machine's noise floor.
 
 A single run cannot adjudicate cross-model deltas — same-day runs on one

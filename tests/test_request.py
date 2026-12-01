@@ -1,3 +1,5 @@
+# Copyright (c) 2026 edge-llm-bench contributors.
+# SPDX-License-Identifier: MIT
 """Anchor tests for the request layer: every failure mode becomes a recorded
 sample, never an exception that kills the run (review M-2 lock-in)."""
 import io

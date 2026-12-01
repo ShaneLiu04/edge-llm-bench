@@ -1,3 +1,5 @@
+# Copyright (c) 2026 edge-llm-bench contributors.
+# SPDX-License-Identifier: MIT
 """Report rendering: footnotes appear exactly when the data needs them (R6)."""
 from edge_llm_bench.report import render_report
 

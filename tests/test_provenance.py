@@ -1,3 +1,6 @@
+# Copyright (c) 2026 edge-llm-bench contributors.
+# SPDX-License-Identifier: MIT
+
 import os
 
 from edge_llm_bench import PROMPT_SET_VERSION, PROTOCOL_VERSION

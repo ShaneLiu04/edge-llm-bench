@@ -1,3 +1,5 @@
+# Copyright (c) 2026 edge-llm-bench contributors.
+# SPDX-License-Identifier: MIT
 """Sign/verify roundtrip and the tamper matrix: every lie must be caught."""
 import os
 

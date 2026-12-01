@@ -1,3 +1,5 @@
+# Copyright (c) 2026 edge-llm-bench contributors.
+# SPDX-License-Identifier: MIT
 """Cross-run comparison: spread math and noise-floor adjudication (H2/R2)."""
 import json
 import os

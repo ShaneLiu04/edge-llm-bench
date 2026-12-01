@@ -1,3 +1,5 @@
+# Copyright (c) 2026 edge-llm-bench contributors.
+# SPDX-License-Identifier: MIT
 """Self-certifying results submission export.
 
 Turns a run root (one ``<model>/summary.json`` per model, plus the raw

@@ -1,3 +1,5 @@
+# Copyright (c) 2026 edge-llm-bench contributors.
+# SPDX-License-Identifier: MIT
 """The pip-less invocation ``python -m gguf_verify`` must work.
 
 An outsider without ``pip install`` tries ``python -m gguf_verify`` first;

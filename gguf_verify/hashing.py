@@ -1,3 +1,5 @@
+# Copyright (c) 2026 edge-llm-bench contributors.
+# SPDX-License-Identifier: MIT
 """Streaming SHA-256 and GGUF magic validation."""
 import hashlib
 
@@ -9,13 +11,13 @@ class NotAGgufFile(Exception):
     pass
 
 
-def validate_gguf(path):
+def validate_gguf(path: str) -> None:
     with open(path, "rb") as fh:
         if fh.read(len(GGUF_MAGIC)) != GGUF_MAGIC:
             raise NotAGgufFile(f"{path} does not start with GGUF magic")
 
 
-def sha256_file(path):
+def sha256_file(path: str) -> tuple[str, int]:
     digest = hashlib.sha256()
     size = 0
     with open(path, "rb") as fh:

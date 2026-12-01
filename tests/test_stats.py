@@ -1,3 +1,5 @@
+# Copyright (c) 2026 edge-llm-bench contributors.
+# SPDX-License-Identifier: MIT
 """Percentile statistics for bench-protocol v2: nearest-rank, never the mean."""
 import pytest
 

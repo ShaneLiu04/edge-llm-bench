@@ -1,3 +1,5 @@
+# Copyright (c) 2026 edge-llm-bench contributors.
+# SPDX-License-Identifier: MIT
 """Extract the official Ed25519 test vectors from an RFC 8032 text dump.
 
 Usage: python scripts/extract_rfc8032.py <rfc8032.txt> <out.json>

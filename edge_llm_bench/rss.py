@@ -1,3 +1,5 @@
+# Copyright (c) 2026 edge-llm-bench contributors.
+# SPDX-License-Identifier: MIT
 """Resident-memory sampling for bench-protocol.
 
 Canon: process working set. Windows reports WorkingSetSize and its lifetime

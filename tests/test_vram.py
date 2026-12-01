@@ -1,3 +1,5 @@
+# Copyright (c) 2026 edge-llm-bench contributors.
+# SPDX-License-Identifier: MIT
 """VRAM canon (protocol v3): nvidia-smi parsing and the delta-over-baseline poller."""
 from edge_llm_bench import vram
 

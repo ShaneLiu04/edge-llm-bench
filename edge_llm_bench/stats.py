@@ -1,3 +1,5 @@
+# Copyright (c) 2026 edge-llm-bench contributors.
+# SPDX-License-Identifier: MIT
 """Percentile statistics for bench-protocol v2.
 
 Nearest-rank percentiles, never the mean. A percentile is only labeled as

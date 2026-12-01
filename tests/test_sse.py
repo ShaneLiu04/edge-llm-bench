@@ -1,3 +1,6 @@
+# Copyright (c) 2026 edge-llm-bench contributors.
+# SPDX-License-Identifier: MIT
+
 from edge_llm_bench.sse import parse_sse
 
 

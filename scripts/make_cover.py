@@ -1,3 +1,5 @@
+# Copyright (c) 2026 edge-llm-bench contributors.
+# SPDX-License-Identifier: MIT
 """Generate assets/cover.png + assets/cover.svg (1280x640 social preview).
 
 Dev-only tool (Pillow is a dev dependency; the runtime package stays

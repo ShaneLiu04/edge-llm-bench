@@ -1,3 +1,5 @@
+# Copyright (c) 2026 edge-llm-bench contributors.
+# SPDX-License-Identifier: MIT
 """One streamed chat request, timed by wall clock only (protocol v2)."""
 import json
 import time

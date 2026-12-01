@@ -1,3 +1,5 @@
+# Copyright (c) 2026 edge-llm-bench contributors.
+# SPDX-License-Identifier: MIT
 """Anchor tests for the engine lifecycle: the parent must never leak handles
 or processes, on any exit path (review M-1 lock-in)."""
 import subprocess

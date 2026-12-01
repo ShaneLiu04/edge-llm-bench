@@ -1,3 +1,5 @@
+# Copyright (c) 2026 edge-llm-bench contributors.
+# SPDX-License-Identifier: MIT
 """bench-protocol v3 runner: one model, full procedure, all samples recorded."""
 import json
 import os
