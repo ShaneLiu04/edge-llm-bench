@@ -166,6 +166,24 @@ numbers within noise (see `results/COMPARE-v2-continuity.md`) — but the
 cross-device conclusions rest on the same-binary `-ngl 0` control, not on
 that continuity.
 
+## A third machine, same verdicts (2026-12-01)
+
+A fresh checkout driven only by the public docs reproduced every headline
+verdict: the q4-vs-q8 wall delta stays within the noise floor, the RSS
+delta still resolves, the small-model gap still resolves — conclusions do
+not change with a fresh replicator. The same session added two datapoints:
+the `-ngl` partial-offload sweep (no sweet spot for 0.5B — every mixed
+configuration is 2.5–3.7× slower than pure CPU) and the 1.5B crossover
+question, where the predicted GPU crossover does not appear (GPU is 4.8×
+slower, provisional single-round). Full story, caveats and the friction
+log: `results/THIRD-MACHINE-20261201.md`.
+
+Results submissions are the point of all this:
+`--export-submission` emits a self-certifying JSON (fingerprints, params,
+percentiles, a SHA-256 anchor of the raw samples) that anyone can file as
+a contribution — see `CONTRIBUTING.md`. The first one, produced by that
+third-machine session, lives in `results/submissions/`.
+
 ## vs llama-bench
 
 llama.cpp ships its own official benchmark tool, and it is the right tool
@@ -207,6 +225,10 @@ published numbers to a verified model identity.
 pip install -e . pytest ruff mypy
 ruff check . && mypy && pytest -q
 ```
+
+Contributing (code **and results**): `CONTRIBUTING.md`. Where this is
+going: `ROADMAP.md`. Why the numbers are shaped the way they are:
+`docs/PHILOSOPHY.md`.
 
 (`pytest`/`ruff`/`mypy` are dev-only tools — the runtime package stays
 zero-dependency.)
