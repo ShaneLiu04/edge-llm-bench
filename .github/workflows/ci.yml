@@ -16,13 +16,16 @@ jobs:
       - run: ruff check .
       - run: mypy
 
-  unit:
+  test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.10', '3.11', '3.13']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: ${{ matrix.python-version }}
       - run: pip install -e . pytest
       - run: pytest -q
 
@@ -45,6 +48,9 @@ jobs:
       - name: Fetch smoke model
         run: |
           curl -L --retry 3 -o model.gguf https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct-GGUF/resolve/main/smollm2-135m-instruct-q8_0.gguf
+          pip install -e .
+          python -m gguf_verify pin --file model.gguf
+          python -m gguf_verify verify --file model.gguf --manifest model.gguf.pin.json
       - name: Run smoke bench
         run: |
           python -m edge_llm_bench --engine build/bin/llama-server --model model.gguf --smoke --out ci-results
