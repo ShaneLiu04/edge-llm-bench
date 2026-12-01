@@ -47,6 +47,48 @@ gguf-verify verify --file model.gguf --manifest model.gguf.mf.json
 The key file is written with owner-only permissions (`0600` on POSIX) and
 carries a do-not-commit warning inside — it is private key material.
 
+## 3. Verify a HuggingFace download — download and verify are one step
+
+Large-model downloads fail in ways that look like success: proxies
+truncate a transfer at a round number of megabytes, a mirror silently
+serves a different quant, a resume stitches two different file versions
+together. This is not a theoretical risk — the benchmark data in the
+sibling project exists because a resumed download once produced a
+byte-truncated file that still opened fine. Treat "it downloaded" and
+"it is the right file" as two different claims:
+
+```bash
+# 1. download (any way you like — curl, hf CLI, browser)
+curl -L -o model.gguf \
+  https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf
+
+# 2. pin the file the moment it lands (trust on first use)
+gguf-verify pin --file model.gguf
+
+# 3. gate every later use on the pin — exit code does the deciding
+gguf-verify verify --file model.gguf --manifest model.gguf.pin.json \
+  || { echo "model failed verification - not the file you pinned"; exit 1; }
+```
+
+Step 3 is the whole point: pin once at download time, then let the exit
+code stop a launch script, a cron job, or a benchmark run before a
+corrupted model produces numbers you will later have to retract.
+
+If the publisher signs their models (as `edge-llm-bench` does for every
+model behind its published numbers), you get the stronger property for
+free — you do not have to trust your own first download either:
+
+```bash
+git clone https://github.com/ShaneLiu04/edge-llm-bench
+gguf-verify verify --file model.gguf \
+  --manifest edge-llm-bench/manifests/model.gguf.manifest.json
+```
+
+`VERIFIED` now means: right bytes, and the project's Ed25519 key says
+these are the bytes it benchmarked. A tampered mirror, a corrupted
+cache, or a swapped file all fail here — before they can poison
+anything downstream.
+
 ## What verify actually checks
 
 In order, each with an honest `ok`/`FAIL` line: record shape and field
