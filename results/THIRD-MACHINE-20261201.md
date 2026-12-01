@@ -1,6 +1,6 @@
 # Third-machine walkthrough — 2026-12-01
 
-A fresh checkout (cloned fresh), driven only by the public
+A fresh checkout, driven only by the public
 docs (README + REPRODUCE.md), no maintainer knowledge. Purpose: prove the
 replication story end to end and extend the matrix with new experiments.
 
