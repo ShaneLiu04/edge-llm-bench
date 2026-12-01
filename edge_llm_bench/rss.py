@@ -8,12 +8,10 @@ peak via GetProcessMemoryInfo; Linux reports VmRSS and VmHWM from
 both the last sample and the OS-reported peak, so a short spike between polls
 cannot be silently missed.
 """
-import platform
+import sys
 import threading
 
-_IS_WINDOWS = platform.system() == "Windows"
-
-if _IS_WINDOWS:
+if sys.platform == "win32":
     import ctypes
     from ctypes import wintypes
 
@@ -96,7 +94,7 @@ else:
         return 0
 
 
-RSS_CANON = "working_set" if _IS_WINDOWS else "vm_rss"
+RSS_CANON = "working_set" if sys.platform == "win32" else "vm_rss"
 
 
 class RssPoller:

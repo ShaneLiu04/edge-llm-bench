@@ -28,7 +28,7 @@ def sha256_file(path: str, chunk_bytes: int = 1 << 20) -> tuple:
 
 def _cpu_name_marketing() -> str:
     """The human-citable CPU name, not the raw family/model stepping string."""
-    if platform.system() == "Windows":
+    if sys.platform == "win32":
         try:
             import winreg
 
