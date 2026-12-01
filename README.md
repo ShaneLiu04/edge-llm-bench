@@ -11,20 +11,17 @@ strict mypy clean · measurement **protocol v3** · MIT
 
 ## Contents
 
-- [Why this exists](#why-this-exists)
-- [Quickstart: benchmark](#quickstart-benchmark)
-- [Quickstart: verify a model first](#quickstart-verify-a-model-first)
-- [What a run produces](#what-a-run-produces)
-- Findings
-  - [CPU, protocol v2](#findings-cpu-protocol-v2)
-  - [GPU, protocol v3](#findings-gpu-protocol-v3)
-  - [A third machine](#findings-a-third-machine)
-- [vs llama-bench](#vs-llama-bench)
-- [The trust layer](#the-trust-layer)
-- [Submitting and adjudicating results](#submitting-and-adjudicating-results)
-- [What this is not](#what-this-is-not)
-- [Development](#development)
-- [License](#license)
+[Why this exists](#why-this-exists) ·
+[Quickstart: benchmark](#quickstart-benchmark) ·
+[Quickstart: verify a model first](#quickstart-verify-a-model-first) ·
+[What a run produces](#what-a-run-produces) ·
+Findings: [CPU](#findings-cpu-protocol-v2) / [GPU](#findings-gpu-protocol-v3) / [a third machine](#findings-a-third-machine) ·
+[vs llama-bench](#vs-llama-bench) ·
+[The trust layer](#the-trust-layer) ·
+[Submitting and adjudicating results](#submitting-and-adjudicating-results) ·
+[What this is not](#what-this-is-not) ·
+[Development](#development) ·
+[License](#license)
 
 ## Why this exists
 
