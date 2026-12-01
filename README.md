@@ -3,7 +3,30 @@
 # edge-llm-bench
 
 Reproducible, honest benchmarks for small LLMs on real hardware — **every
-number carries its provenance.**
+number carries its provenance** — plus the Ed25519 trust layer that proves a
+model file is what its publisher says it is.
+
+**Python ≥ 3.10** · zero runtime dependencies · **137 tests** · ruff +
+strict mypy clean · measurement **protocol v3** · MIT
+
+## Contents
+
+- [Why this exists](#why-this-exists)
+- [Quickstart: benchmark](#quickstart-benchmark)
+- [Quickstart: verify a model first](#quickstart-verify-a-model-first)
+- [What a run produces](#what-a-run-produces)
+- Findings
+  - [CPU, protocol v2](#findings-cpu-protocol-v2)
+  - [GPU, protocol v3](#findings-gpu-protocol-v3)
+  - [A third machine](#findings-a-third-machine)
+- [vs llama-bench](#vs-llama-bench)
+- [The trust layer](#the-trust-layer)
+- [Submitting and adjudicating results](#submitting-and-adjudicating-results)
+- [What this is not](#what-this-is-not)
+- [Development](#development)
+- [License](#license)
+
+## Why this exists
 
 Everyone asks "how fast is this 0.5B model on a CPU, really?" The answers
 floating around are anecdotal, cherry-picked, and irreproducible: different
@@ -30,7 +53,7 @@ The end-to-end recipe for the CPU-vs-GPU data (engine download, CUDA
 prerequisites, exact commands, fingerprint template) is
 [`REPRODUCE.md`](REPRODUCE.md).
 
-## Quickstart
+## Quickstart: benchmark
 
 Requires Python ≥ 3.10 (zero third-party dependencies), a `llama-server`
 binary (build it from [llama.cpp](https://github.com/ggml-org/llama.cpp) or
@@ -65,6 +88,34 @@ python -m edge_llm_bench --compare results/run-01 results/run-02 results/run-03
 cat results/COMPARE.md
 ```
 
+## Quickstart: verify a model first
+
+A truncated or corrupted weight file often parses fine — until it kills the
+process mid-inference (this repository exists partly because one did; see
+the third-machine friction log). `gguf-verify` is the zero-dependency gate
+you can put between "downloaded" and "loaded":
+
+```bash
+# trust-on-first-use: hash on record, integrity guaranteed from now on
+python -m gguf_verify pin --file model.gguf
+
+# verify against a record (yours, or your model publisher's)
+python -m gguf_verify verify --file model.gguf --manifest model.gguf.mf.json
+# exit 0 = verified · 1 = FAIL · 2 = usage error — directly scriptable
+```
+
+Publishing models instead of consuming them? Generate a key locally (never
+commit it) and sign:
+
+```bash
+python -m gguf_verify keygen --out my-key.json
+python -m gguf_verify sign --key my-key.json --file model.gguf
+```
+
+`pin` proves integrity; `sign` proves integrity **and** publisher identity.
+Full story, threat model, and honest limitations:
+[`docs/GGUF-VERIFY.md`](docs/GGUF-VERIFY.md).
+
 ## What a run produces
 
 ```text
@@ -88,7 +139,7 @@ with a note, and protocol versions are not compared across the boundary.
 engine build fingerprint, environment fingerprint (with a `gpu` block on GPU
 runs), device/`-ngl` record, and the `vram` block (protocol v3).
 
-## What the first data drop found (single machine, protocol v2)
+## Findings: CPU (protocol v2)
 
 Intel Xeon Gold 6234 (16 threads), Windows, llama.cpp `b80ec40`
 (sha256 `db69952fae5b`), **three full runs** × 3 models × 100 warm samples,
@@ -133,7 +184,7 @@ Findings worth the repo's existence:
 These numbers describe the machine listed above. Re-run the protocol on
 yours before citing a number for it.
 
-## What the GPU data drop found (same machine, protocol v3)
+## Findings: GPU (protocol v3)
 
 Quadro RTX 5000 16 GB (Turing, WDDM desktop duty, driver 556.18), llama.cpp
 `b12864` (commit `2924a0e26`, sha256 `b19e12d27427`) CUDA 12.4 build, three
@@ -166,7 +217,7 @@ numbers within noise (see `results/COMPARE-v2-continuity.md`) — but the
 cross-device conclusions rest on the same-binary `-ngl 0` control, not on
 that continuity.
 
-## A third machine, same verdicts (2026-12-01)
+## Findings: a third machine
 
 A fresh checkout driven only by the public docs reproduced every headline
 verdict: the q4-vs-q8 wall delta stays within the noise floor, the RSS
@@ -177,12 +228,6 @@ configuration is 2.5–3.7× slower than pure CPU) and the 1.5B crossover
 question, where the predicted GPU crossover does not appear (GPU is 4.8×
 slower, provisional single-round). Full story, caveats and the friction
 log: `results/THIRD-MACHINE-20261201.md`.
-
-Results submissions are the point of all this:
-`--export-submission` emits a self-certifying JSON (fingerprints, params,
-percentiles, a SHA-256 anchor of the raw samples) that anyone can file as
-a contribution — see `CONTRIBUTING.md`. The first one, produced by that
-third-machine session, lives in `results/submissions/`.
 
 ## vs llama-bench
 
@@ -203,19 +248,28 @@ Use llama-bench to tune the engine; use edge-llm-bench when you need to
 know what a serving deployment actually delivers — tails, memory, and a
 recipe attached to every number you might want to cite.
 
-## Using with gguf-verify
+## The trust layer
 
-This repository ships its own trust layer: the `gguf-verify` package
-(`docs/GGUF-VERIFY.md`) pins or signs the model files this tool
-benchmarks. Every result here already carries the model's SHA-256 as
-provenance; pin the same file and the two halves cross-check — the hash in
-the bench report must equal the hash in the verification record, binding
-published numbers to a verified model identity. Every model behind this
-project's published numbers additionally carries an Ed25519 signed
-manifest in `manifests/` (public key and recipe in `manifests/README.md`):
-integrity *and* publisher identity, not just a hash.
+Every result this tool publishes already carries the model's SHA-256 as
+provenance. The `gguf-verify` package in this repository closes the other
+half of the trust story: pin the same file and the two halves cross-check —
+the hash in the bench report must equal the hash in the verification
+record, binding published numbers to a verified model identity.
 
-## Submitting results, adjudicating results
+Every model behind this project's published numbers additionally carries an
+**Ed25519 signed manifest** in [`manifests/`](manifests/README.md):
+integrity *and* publisher identity, not just a hash. The implementation is
+pure Python (RFC 8032, ~110 lines), validated against every official
+RFC 8032 §7.1 test vector, and it refuses non-canonical encodings — a
+tampered signature cannot be re-crafted into a passing one. Its honest
+boundaries are stated in the source, not hidden: no side-channel hardening;
+it is for signing manifests on machines you control, not a substitute for
+an HSM.
+
+`gguf-verify` joined this repository with its full git history (merge
+`df0a766`); the standalone repository is retired.
+
+## Submitting and adjudicating results
 
 The long-term artifact is a device × model × quant matrix nobody has.
 Your machine is a datapoint no maintainer can produce:
@@ -239,6 +293,12 @@ exits 0 verified / 1 failed / 2 cannot adjudicate. Accepted submissions
 render into `results/MATRIX.md` via `--matrix`. One machine's numbers are
 an anecdote; three machines agreeing is a measurement.
 
+Results submissions are the point of all this:
+`--export-submission` emits a self-certifying JSON (fingerprints, params,
+percentiles, a SHA-256 anchor of the raw samples) that anyone can file as
+a contribution — see `CONTRIBUTING.md`. The first one, produced by the
+third-machine session, lives in `results/submissions/`.
+
 ## What this is not
 
 - Not a model quality ranking. Speed only, quality explicitly out of scope.
@@ -254,27 +314,35 @@ pip install -e . pytest ruff mypy
 ruff check . && mypy && pytest -q
 ```
 
+(`pytest`/`ruff`/`mypy` are dev-only tools — the runtime package stays
+zero-dependency.)
+
+**137 tests**, covering both halves of the repository:
+
+- **bench** — the statistics math (nearest-rank, validity flags),
+  noise-floor comparison and adjudication, cross-device pairing, report
+  rendering, SSE parsing, provenance, the VRAM canon, submission export
+  and intake, and the device×model matrix — plus lifecycle anchors for
+  the constitution: samples must survive a crashing teardown, a failed
+  poller must not leak the engine process, and every request failure mode
+  must land in the sample file instead of killing the run;
+- **trust** — every official RFC 8032 §7.1 vector (including the
+  1023-byte message), and a tamper matrix: modified content, truncated
+  file, renamed file, tampered manifest body, tampered signature, wrong
+  key, missing fields, malformed types — each must fail loudly, never
+  pass silently.
+
+CI runs ruff, mypy, and the unit suite on every push across a Python
+3.10 / 3.11 / 3.13 matrix, plus a full smoke benchmark (builds llama.cpp,
+fetches SmolLM2-135M, runs `--smoke`) via workflow dispatch.
+
 Contributing (code **and results**): `CONTRIBUTING.md`. Where this is
 going: `ROADMAP.md`. Why the numbers are shaped the way they are:
 `docs/PHILOSOPHY.md`.
 
-(`pytest`/`ruff`/`mypy` are dev-only tools — the runtime package stays
-zero-dependency.)
-
 The cover art is generated, not hand-drawn: `python scripts/make_cover.py`
 (Pillow, dev-only) renders `assets/cover.png` + `assets/cover.svg` from a
 single draw list.
-
-67 tests: the statistics math (nearest-rank, validity flags), noise-floor
-comparison and adjudication, cross-device pairing, report rendering, SSE
-parsing, provenance, the VRAM canon — and lifecycle anchors for the
-constitution: samples must survive a crashing teardown, a failed poller
-must not leak the engine process, and every request failure mode must land
-in the sample file instead of killing the run.
-
-CI runs ruff, mypy, and the unit suite on every push, and a full smoke
-benchmark (builds llama.cpp, fetches SmolLM2-135M, runs `--smoke`) via
-workflow dispatch.
 
 ## License
 
