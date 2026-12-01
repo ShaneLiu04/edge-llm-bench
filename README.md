@@ -264,7 +264,7 @@ it is for signing manifests on machines you control, not a substitute for
 an HSM.
 
 `gguf-verify` joined this repository with its full git history (merge
-`df0a766`); the standalone repository is retired.
+`db00f24`); the standalone repository is retired.
 
 ## Submitting and adjudicating results
 
