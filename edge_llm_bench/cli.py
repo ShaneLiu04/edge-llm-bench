@@ -42,7 +42,34 @@ def main(argv=None) -> int:
                              " the same binary CPU-only as a control arm; N > 0"
                              " offloads up to N layers and records the protocol"
                              " v3 VRAM canon. Omit to keep the v2 launch command.")
+    parser.add_argument("--export-submission", metavar="RUN_ROOT",
+                        help="instead of benchmarking, export a run root as a"
+                             " self-certifying results submission JSON (schema"
+                             " edge-llm-bench-submission/1): percentiles, params,"
+                             " device/engine fingerprints, model hashes and a"
+                             " SHA-256 anchor of every samples.jsonl")
+    parser.add_argument("--submission-manifest", action="append", default=[],
+                        metavar="MODEL=PATH",
+                        help="gguf-verify manifest to embed for MODEL"
+                             " (repeatable, used with --export-submission)")
+    parser.add_argument("--submission-out", default=None,
+                        help="submission output path (default: RUN_ROOT/submission.json)")
     args = parser.parse_args(argv)
+
+    if args.export_submission:
+        from .submission import write_submission
+
+        manifests = {}
+        for item in args.submission_manifest:
+            if "=" not in item:
+                parser.error(f"--submission-manifest expects MODEL=PATH, got {item!r}")
+            model, path = item.split("=", 1)
+            manifests[model] = path
+        run_root = os.path.normpath(args.export_submission)
+        out_path = args.submission_out or os.path.join(run_root, "submission.json")
+        write_submission(run_root, out_path, manifests or None)
+        print(f"[bench] submission written: {out_path}", flush=True)
+        return 0
 
     if args.compare:
         report = compare_runs(args.compare)
