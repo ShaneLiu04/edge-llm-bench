@@ -6,7 +6,7 @@ Reproducible, honest benchmarks for small LLMs on real hardware — **every
 number carries its provenance** — plus the Ed25519 trust layer that proves a
 model file is what its publisher says it is.
 
-**Python ≥ 3.10** · zero runtime dependencies · **137 tests** · ruff +
+**Python ≥ 3.10** · zero runtime dependencies · **140 tests** · ruff +
 strict mypy clean · measurement **protocol v3** · MIT
 
 ## Contents
@@ -314,7 +314,7 @@ ruff check . && mypy && pytest -q
 (`pytest`/`ruff`/`mypy` are dev-only tools — the runtime package stays
 zero-dependency.)
 
-**137 tests**, covering both halves of the repository:
+**140 tests**, covering both halves of the repository:
 
 - **bench** — the statistics math (nearest-rank, validity flags),
   noise-floor comparison and adjudication, cross-device pairing, report
