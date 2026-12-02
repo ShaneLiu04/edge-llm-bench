@@ -63,7 +63,7 @@ def _model_entry(model_name: str, summary: dict) -> dict:
         "prompt_sha256": hashlib.sha256(
             summary.get("prompt", "").encode("utf-8")
         ).hexdigest(),
-        "ngl": summary.get("ngl"),
+        "ngl": (summary.get("device") or {}).get("requested_ngl"),
     }
     results: dict = {}
     for metric in _METRICS:

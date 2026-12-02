@@ -42,11 +42,14 @@ def _extract(summary: dict) -> dict | None:
     rss = summary.get("rss") or {}
     vram = summary.get("vram") or {}
     peak = rss.get("os_peak_bytes") or rss.get("last_bytes")
+    def _ms_or_none(seconds: float | None) -> float | None:
+        return seconds * 1000 if seconds is not None else None
+
     values = {
-        "wall_p50": wall.get("p50", 0) * 1000 if wall.get("p50") else None,
-        "wall_p95": wall.get("p95", 0) * 1000 if wall.get("p95") else None,
-        "wall_p99": wall.get("p99", 0) * 1000 if wall.get("p99") else None,
-        "ttft_p50": ttft.get("p50", 0) * 1000 if ttft.get("p50") else None,
+        "wall_p50": _ms_or_none(wall.get("p50")),
+        "wall_p95": _ms_or_none(wall.get("p95")),
+        "wall_p99": _ms_or_none(wall.get("p99")),
+        "ttft_p50": _ms_or_none(ttft.get("p50")),
         "tps_p50": tps.get("p50"),
         "rss_peak": (peak / (1 << 20)) if peak else None,
         "vram_delta": vram.get("delta_mib"),

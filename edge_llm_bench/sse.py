@@ -25,9 +25,15 @@ def parse_sse(lines: Iterable[bytes]) -> Iterator[tuple[str, object]]:
         except json.JSONDecodeError:
             yield ("malformed", payload)
             continue
-        choices = obj.get("choices") or []
-        if choices:
-            content = (choices[0].get("delta") or {}).get("content")
+        if not isinstance(obj, dict):
+            # Valid JSON, wrong shape (e.g. `data: 42`): an anomaly to
+            # record, never a crash — a bad event must not kill the run.
+            yield ("malformed", payload)
+            continue
+        choices = obj.get("choices")
+        if isinstance(choices, list) and choices and isinstance(choices[0], dict):
+            delta = choices[0].get("delta")
+            content = delta.get("content") if isinstance(delta, dict) else None
             if content:
                 yield ("token", content)
                 continue

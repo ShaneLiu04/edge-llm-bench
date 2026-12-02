@@ -34,6 +34,19 @@ if sys.platform == "win32":
     _PROCESS_QUERY_INFORMATION = 0x0400
     _PROCESS_VM_READ = 0x0010
 
+    # Explicit FFI signatures: without argtypes/restype, ctypes marshals
+    # Python ints as 32-bit C ints. Windows guarantees handles are 32-bit
+    # significant even on 64-bit, so the calls worked — but the declared
+    # signatures make the contract explicit instead of incidental.
+    _KERNEL32.OpenProcess.argtypes = [
+        wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    _KERNEL32.OpenProcess.restype = wintypes.HANDLE
+    _KERNEL32.CloseHandle.argtypes = [wintypes.HANDLE]
+    _KERNEL32.CloseHandle.restype = wintypes.BOOL
+    _PSAPI.GetProcessMemoryInfo.argtypes = [
+        wintypes.HANDLE, ctypes.c_void_p, wintypes.DWORD]
+    _PSAPI.GetProcessMemoryInfo.restype = wintypes.BOOL
+
     def _query(pid: int) -> tuple | None:
         handle = _KERNEL32.OpenProcess(
             _PROCESS_QUERY_INFORMATION | _PROCESS_VM_READ, False, pid

@@ -1,6 +1,7 @@
 # Copyright (c) 2026 edge-llm-bench contributors.
 # SPDX-License-Identifier: MIT
 
+import hashlib
 import json
 
 from edge_llm_bench.cli import main
@@ -52,11 +53,12 @@ def _write_real_run(root, walls=(1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6)):
         "max_tokens": 64,
         "temperature": 0,
         "n_warmup": 2,
-        "ngl": None,
         "protocol_version": "v3",
         "prompt_set_version": "v1",
         "env": {"cpu_name": "Test CPU", "tool_version": "0.3.0"},
-        "device": "cpu",
+        # Real runner shape: ngl lives under device.requested_ngl; there is
+        # no top-level "ngl" key in a runner-produced summary.json.
+        "device": {"type": "cpu", "requested_ngl": None},
         "summary": stats,
     }
     (model_dir / "summary.json").write_text(json.dumps(summary), encoding="utf-8")
@@ -102,6 +104,25 @@ def test_tampered_samples_fail_anchor(tmp_path):
     assert verdict == EXIT_FAIL
     failed = [c["name"] for c in checks if not c["ok"]]
     assert failed == [f"{_MODEL}: samples sha256 anchor"]
+
+
+def test_anchored_but_malformed_samples_is_operational_error(tmp_path):
+    # An honest-but-broken submitter anchors garbage: the anchor matches
+    # (so tampering is not the finding) yet re-derivation is impossible.
+    # The contract says exit 2 (cannot adjudicate), never a traceback and
+    # never a fake "failed".
+    run, out = _submission_file(tmp_path)
+    samples = run / _MODEL / "samples.jsonl"
+    garbage = samples.read_bytes() + b"not-json\n"
+    samples.write_bytes(garbage)
+    doc = json.loads(out.read_text(encoding="utf-8"))
+    doc["models"][_MODEL]["samples_sha256"] = hashlib.sha256(garbage).hexdigest()
+    out.write_text(json.dumps(doc), encoding="utf-8")
+    verdict, checks, _ = verify_submission(
+        str(out), samples_root=str(run))
+    assert verdict == EXIT_ERROR
+    assert any(c["name"] == f"{_MODEL}: adjudicable" and not c["ok"]
+               for c in checks)
 
 
 def test_tampered_percentile_fails_rederivation(tmp_path):

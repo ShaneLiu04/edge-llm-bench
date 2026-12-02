@@ -33,10 +33,15 @@ def rank_position(p: float, n: int) -> int:
 
 def summarize(name: str, samples: list[float]) -> dict:
     n = len(samples)
-    peak = max(samples)
+    # percentile_nearest_rank runs first so an empty input raises its clear
+    # ValueError instead of max()'s less specific one.
     p50 = percentile_nearest_rank(samples, 50)
     p95 = percentile_nearest_rank(samples, 95)
     p99 = percentile_nearest_rank(samples, 99)
+    peak = max(samples)
+    # Exact element equality, a documented exception to the no-==-on-floats
+    # rule: nearest-rank percentiles and max() are both elements of the same
+    # list (no arithmetic between them), so == compares identical objects.
     return {
         "metric": name,
         "n": n,

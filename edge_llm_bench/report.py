@@ -1,6 +1,7 @@
 # Copyright (c) 2026 edge-llm-bench contributors.
 # SPDX-License-Identifier: MIT
 """Markdown report generation: the results table is the product."""
+from .stats import rank_position
 
 
 def _ms(seconds: float | None) -> str:
@@ -104,7 +105,6 @@ def render_report(summaries: list[dict], single_machine: bool = True) -> str:
                      " is device-level by construction; RSS stays the host-side"
                      " engine process working set.")
     if summaries:
-        from .stats import rank_position
         flagged = any(
             block.get(flag)
             for s in summaries

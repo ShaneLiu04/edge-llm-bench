@@ -14,6 +14,7 @@ Exit codes are machine-usable, mirroring gguf-verify: 0 verified,
 """
 from __future__ import annotations
 
+import datetime
 import hashlib
 import json
 import os
@@ -160,8 +161,17 @@ def verify_submission(submission_path: str, samples_root: str | None = None,
         samples_path = os.path.join(base, name, "samples.jsonl")
         model_path = (os.path.join(model_dir, entry.get("model_file", ""))
                       if model_dir else None)
-        _check_model(name, entry, samples_path, model_path,
-                     gguf_records.get(name), checks)
+        try:
+            _check_model(name, entry, samples_path, model_path,
+                         gguf_records.get(name), checks)
+        except (OSError, json.JSONDecodeError, ValueError, TypeError,
+                KeyError) as exc:
+            # Anchored-but-unreadable samples (or an unreadable model file)
+            # make re-derivation impossible: that is "cannot adjudicate"
+            # (exit 2), never a bare traceback and never a fake "failed".
+            _check(checks, f"{name}: adjudicable", False,
+                   f"cannot adjudicate: {type(exc).__name__}: {exc}")
+            return EXIT_ERROR, checks, submission
 
     _check(checks, "provenance fields (env, device, engine, rss/vram, cold)",
            True, "recorded provenance, taken on record — not re-derivable from samples")
@@ -184,8 +194,6 @@ def render_report(submission_path: str, checks: list, verdict: int) -> str:
 
 def write_verdict_json(submission_path: str, checks: list, verdict: int) -> None:
     """Write a machine-usable adjudication record next to the submission."""
-    import datetime
-
     verdict_path = os.path.splitext(submission_path)[0] + ".intake.json"
     doc = {
         "schema": "edge-llm-bench-intake/1",

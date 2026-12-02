@@ -17,6 +17,10 @@ from .vram import VramPoller, gpu_env, query_used_mib
 
 GGUF_MAGIC = b"GGUF"
 
+# How long a probe client waits for the others to line up before giving up
+# (the give-up is recorded as data, not raised).
+_BARRIER_TIMEOUT_S = 30.0
+
 _OFFLOAD_RE = re.compile(r"offloaded\s+(\d+)\s*/\s*(\d+)\s+layers", re.IGNORECASE)
 _ASSIGNED_CUDA_RE = re.compile(r"layer\s+\d+\s+assigned to device (\S+)")
 
@@ -70,7 +74,7 @@ def _concurrency_probe(
 
     def worker(idx: int) -> None:
         try:
-            barrier.wait(timeout=30.0)
+            barrier.wait(timeout=_BARRIER_TIMEOUT_S)
         except Exception as exc:
             # Could not even line up with the other clients: that is data.
             errors[idx].append({

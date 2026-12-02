@@ -23,11 +23,12 @@ def _write_run(root, model, protocol="v3", ngl=None, samples=b'{"i": 1}\n'):
         "max_tokens": 64,
         "temperature": 0,
         "n_warmup": 2,
-        "ngl": ngl,
         "protocol_version": protocol,
         "prompt_set_version": "v1",
         "env": {"cpu_name": "Test CPU", "tool_version": "0.3.0"},
-        "device": "gpu" if ngl else "cpu",
+        # Real runner shape: ngl lives under device.requested_ngl; there is
+        # no top-level "ngl" key in a runner-produced summary.json.
+        "device": {"type": "gpu" if ngl else "cpu", "requested_ngl": ngl},
         "summary": {
             "warm_requested": 4,
             "warm_ok": 4,

@@ -45,6 +45,29 @@ def test_malformed_json_reported_stream_continues():
     assert kinds == ["malformed", "token", "done"]
 
 
+def test_non_object_json_payload_is_malformed_not_crash():
+    # `data: 42` is valid JSON with the wrong shape: an anomaly to record,
+    # never an AttributeError that kills the run.
+    stream = _lines(
+        "data: 42",
+        'data: {"choices":[{"delta":{"content":"ok"}}]}',
+        "data: [DONE]",
+    )
+    events = list(parse_sse(stream))
+    assert [e[0] for e in events] == ["malformed", "token", "done"]
+
+
+def test_wrong_shape_choice_and_delta_are_meta_not_crash():
+    stream = _lines(
+        'data: {"choices": ["oops"]}',
+        'data: {"choices":[{"delta": "not-a-dict"}]}',
+        'data: {"choices":[{"delta":{"content":"ok"}}]}',
+        "data: [DONE]",
+    )
+    events = list(parse_sse(stream))
+    assert [e[0] for e in events] == ["meta", "meta", "token", "done"]
+
+
 def test_done_terminates_parse():
     stream = _lines(
         "data: [DONE]",
